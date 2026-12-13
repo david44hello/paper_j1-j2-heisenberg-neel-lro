@@ -1,0 +1,826 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\DisableLigatures[?,-]{encoding = T1, family = tt*}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{unknownK}{gray}{0.88}
+\definecolor{ruledNow}{RGB}{194,44,40}
+\definecolor{holdsK}{RGB}{32,215,72}
+\definecolor{provedDark}{RGB}{15,122,48}
+\definecolor{curveBlue}{RGB}{24,90,175}
+\definecolor{softBlue}{RGB}{226,237,252}
+\definecolor{softGreen}{RGB}{216,244,224}
+\definecolor{deepGreen}{RGB}{176,228,192}
+\definecolor{amberBand}{RGB}{245,222,170}
+\definecolor{amberDark}{RGB}{165,105,15}
+\usepackage[margin=1in,footskip=28pt]{geometry}
+\emergencystretch=1.5em
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.65}
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{4}
+\usepackage[
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue,
+  pdftitle={Neel Long-Range Order and Uniqueness in the Frustrated 2D Spin-1/2 J1-J2 Heisenberg Antiferromagnet},
+  pdfauthor={Dave Goel}
+]{hyperref}
+
+\setlist[enumerate]{leftmargin=2em,itemsep=2pt,topsep=3pt}
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheoremstyle{breakthm}{5pt}{5pt}{\itshape}{}{\bfseries}{.}{\newline}{}
+\theoremstyle{breakthm}
+\newtheorem{openquestion}[theorem]{Open Question}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title[N\'eel LRO and Uniqueness in the Frustrated 2D Spin-$1/2$ $J_1$--$J_2$ Model]{N\'eel Long-Range Order and Uniqueness in the Frustrated 2D Spin-$1/2$ $J_1$--$J_2$ Heisenberg Antiferromagnet}
+\author{Dave Goel}
+
+\subjclass[2020]{Primary 82B10, 82B20; Secondary 82B26, 81V70, 90C22}
+\keywords{Frustrated quantum antiferromagnet, $J_1$--$J_2$ Heisenberg model, N\'eel long-range order, bond reflection positivity, Marshall sign stability, computer-assisted proof}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 13, 2026. This version: December 13, 2026.
+\end{center}
+\vspace{0.05\baselineskip}
+
+\begin{abstract}
+We prove that the frustrated single-layer two-dimensional spin-$1/2$ isotropic $J_1$--$J_2$ square-lattice Heisenberg antiferromagnet exhibits zero-temperature N\'eel long-range order across an explicit continuous interval of frustrating next-nearest-neighbor couplings $g = J_2/J_1 \in [0, 1/20{,}000]$ ($\liminf m_{\mathrm{N\acute{e}el}}^2(g) > 2.842 \times 10^{-5}$, staying strictly positive through $54/1{,}000{,}000$), using zero Marshall sign constraints and zero external uncertified energy ceilings. Alongside this long-range-order theorem, we establish three companion structural and methodological results: (i) finite even-torus ground-state uniqueness and strict bond reflection positivity across the entire closed interval $0 \le g \le 1/2$, including the singular endpoint $g = 1/2$; (ii) a Marshall-free spacetime Laplace bond reflection-positivity bootstrap with an unbuffered continuum reduction, hat-basis oversampled primal, and $O(h^4)$ bicubic Bernstein outer certification; and (iii) near-linear $O(\delta(1+|\log\delta|)^d)$ and strict spatial-average local Marshall-sign stability without symmetry, together with certified local diagonal ferromagnetism $\langle S_0^x S_{(1,1)}^x \rangle > 1/1500$ through $g = 1/3$ and $> 1/30$ through $g = 0.1045$.
+\end{abstract}
+
+\section{Introduction and main results}\label{sec:1}
+
+\subsection{Overview and context}\label{subsec:1-1}
+
+Establishing zero-temperature spontaneous symmetry breaking---specifically N\'eel long-range order (LRO)---in two-dimensional spin-$1/2$ isotropic $SU(2)$ quantum antiferromagnets has stood as a central benchmark problem of mathematical physics since the Dyson--Lieb--Simon (DLS) infrared-bound framework~\cite{DLS1978}. On the unfrustrated ($g = 0$) square lattice, ground-state N\'eel order was proved for $S \ge 3/2$ by Neves and Perez~\cite{NevesPerez1986}, extended to $S \ge 1$ and $d \ge 3$, $S = 1/2$ by Kennedy, Lieb, and Shastry~\cite{KLS1988_Heis}, and established for 2D $S = 1/2$ in the XY limit~\cite{KLS1988_XY} and in sufficiently anisotropic XXZ regimes away from $\Delta = 1$~\cite{KuboKishi1988}. Recently, Chadha, Wang, Nosov, Scheer, and Khalaf~\cite{Chadha2026} established a bootstrap proof of ground-state N\'eel order for the unfrustrated ($g = 0$) 2D spin-$1/2$ nearest-neighbor XXZ model including the isotropic point $\Delta = 1$, using Marshall sign positivity constraints together with reflection positivity and an unfrustrated variational energy ceiling.
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+
+\def\mainW{12.60cm}
+\def\mainH{4.15cm}
+
+\def\slabCurve{(0.00,12.124) (0.50,11.007) (1.00,9.890) (1.50,8.773) (2.00,7.655) (2.50,6.538) (3.00,5.420) (3.50,4.302) (4.00,3.184) (4.50,2.066) (5.00,0.948) (5.40,0.053) (5.424,0.000)}
+\def\ordCurve{(0.00,10.718) (0.50,9.601) (1.00,8.484) (1.50,7.366) (2.00,6.249) (2.50,5.131) (3.00,4.013) (3.50,2.895) (4.00,1.777) (4.50,0.659) (4.70,0.212) (4.795,0.000)}
+
+\begin{scope}[shift={(-0.45, 10.30)}]
+  \draw[fill=softGreen, draw=provedDark, semithick] (0.00,-0.10) rectangle (0.30,0.12);
+  \node[anchor=west, font=\scriptsize] at (0.36,0.01) {Certified LRO (slab-rotated, Thm.~\ref{thm:4})};
+  \draw[fill=deepGreen, draw=curveBlue, semithick, dashed] (6.20,-0.10) rectangle (6.50,0.12);
+  \node[anchor=west, font=\scriptsize] at (6.56,0.01) {Both ceilings certified};
+  \draw[fill=unknownK, draw=black!55, thin] (10.15,-0.10) rectangle (10.45,0.12);
+  \node[anchor=west, font=\scriptsize] at (10.51,0.01) {Open before this paper};
+\end{scope}
+
+\node[anchor=south, font=\footnotesize\bfseries] at (6.30cm, 9.52cm) {(a) Before this paper: 2D single-layer $S=1/2$ isotropic LRO known only at $g=0$};
+
+\begin{axis}[
+  name=pBefore, at={(0, 5.28cm)}, anchor=south west,
+  scale only axis, width=\mainW, height=\mainH,
+  xmin=0, xmax=6.0, ymin=0, ymax=14.2,
+  xtick={0,1,2,3,4,5,6}, xticklabels=\empty, xtick pos=bottom,
+  ytick={0,3,6,9,12}, ytick pos=left, tick align=outside,
+  ylabel={certified $\liminf m_x^2(g)\;(\times 10^{-5})$},
+  ylabel style={font=\scriptsize, yshift=-2pt},
+  tick label style={font=\scriptsize},
+  axis background/.style={fill=unknownK},
+  axis on top=true,
+]
+  \draw[line width=2.8pt, provedDark] (axis cs:0.03,0) -- (axis cs:0.03,14.2);
+  \draw[-{Stealth[length=4.5pt]}, semithick, provedDark] (axis cs:0.65,12.3) -- (axis cs:0.09,12.3);
+  \node[anchor=west, font=\scriptsize, fill=white, fill opacity=0.92, text opacity=1, inner sep=2pt, rounded corners=1pt] at (axis cs:0.70,12.3) {$g=0$ only (Chadha et al.~\cite{Chadha2026}, Marshall signs; $\ge 7.63\times 10^{-4}$ off scale)};
+
+  \node[font=\footnotesize\bfseries, text=black!85, align=center] at (axis cs:3.10,5.8) {Open for every frustrated coupling $g = J_2/J_1 > 0$\\[2pt]{\scriptsize Marshall sign theorem fails immediately for $g > 0$;}\\[-1pt]{\scriptsize prior frustrated 2D proofs required $S \ge 1$~\cite{KishiKubo1989},}\\[-1pt]{\scriptsize anisotropy~\cite{KuboOhwi1996,SaikaNishimori1992}, or coupled layers~\cite{IndergandSigrist2007}}};
+\end{axis}
+
+\node[anchor=south, font=\footnotesize\bfseries] at (6.30cm, 4.44cm) {(b) After this paper: Marshall-free certified N\'eel LRO across $g \in [0, 1/20{,}000]$};
+
+\begin{axis}[
+  name=pAfter, at={(0, 0.20cm)}, anchor=south west,
+  scale only axis, width=\mainW, height=\mainH,
+  xmin=0, xmax=6.0, ymin=0, ymax=14.2,
+  xtick={0,1,2,3,4,5,6},
+  xticklabels={$0$,$1$,$2$,$3$,$4$,$5$,$6$},
+  xtick pos=bottom,
+  ytick={0,3,6,9,12}, ytick pos=left, tick align=outside,
+  xlabel={frustration ratio $g = J_2/J_1\;(\times 10^{-5})$},
+  ylabel={certified $\liminf m_x^2(g)\;(\times 10^{-5})$},
+  xlabel style={font=\footnotesize},
+  ylabel style={font=\scriptsize, yshift=-2pt},
+  tick label style={font=\scriptsize},
+  axis background/.style={fill=unknownK},
+  axis on top=true,
+]
+  \addplot[draw=none, fill=softGreen] coordinates {\slabCurve} -- (axis cs:0,0) -- cycle;
+  \addplot[draw=none, fill=deepGreen] coordinates {\ordCurve} -- (axis cs:0,0) -- cycle;
+
+  \addplot[very thick, provedDark] coordinates {\slabCurve};
+  \addplot[thick, curveBlue, dashed] coordinates {\ordCurve};
+
+  \draw[line width=2.4pt, ruledNow] (axis cs:0,0.08) -- (axis cs:5.424,0.08);
+
+  \fill[provedDark] (axis cs:2.0,7.655) circle (2.0pt);
+  \fill[provedDark] (axis cs:4.0,3.184) circle (2.0pt);
+  \fill[provedDark] (axis cs:5.0,0.948) circle (2.0pt);
+  \fill[curveBlue]  (axis cs:4.0,1.777) circle (1.9pt);
+  \fill[curveBlue]  (axis cs:4.7,0.212) circle (1.9pt);
+
+  \node[name=slabBox, anchor=west, font=\scriptsize\bfseries, text=provedDark, align=left, fill=white, fill opacity=0.95, text opacity=1, inner sep=1.8pt, rounded corners=1pt] at (axis cs:1.30,11.2) {Slab-rotated ceiling:\\[-1pt]$m_x^2 > 9.476\times 10^{-6}$ at $g=\tfrac{1}{20{,}000}$};
+  \draw[-{Stealth[length=4pt]}, thin, provedDark] ([xshift=10pt]slabBox.south) -- (axis cs:4.94,1.28);
+
+  \node[name=ordBox, anchor=west, font=\scriptsize, text=curveBlue, align=left, fill=white, fill opacity=0.94, text opacity=1, inner sep=1.6pt, rounded corners=1pt] at (axis cs:0.18,2.75) {Ordinary-averaged:\\[-1pt]$> 1.776\times 10^{-5}$ at $\tfrac{1}{25{,}000}$};
+  \draw[-{Stealth[length=4pt]}, thin, curveBlue] ([xshift=1pt]ordBox.east) -- (axis cs:3.93,1.82);
+
+  \node[name=redBox, anchor=east, font=\scriptsize\bfseries, text=ruledNow, align=right, fill=white, fill opacity=0.96, text opacity=1, inner sep=1.5pt, rounded corners=1pt] at (axis cs:5.90,6.80) {Disordered $m_x^2=0$\\[-1pt]ruled out to $5.4\times 10^{-5}$};
+  \draw[-{Stealth[length=4pt]}, thin, ruledNow] ([xshift=12pt]redBox.south) -- (axis cs:5.35,0.35);
+\end{axis}
+
+\node[anchor=north, draw=curveBlue!55, fill=softBlue, rounded corners=2pt, inner sep=4pt, text width=13.55cm, align=center, font=\scriptsize] at (6.05cm, -0.96cm) {\textbf{Four-theorem architecture:} \textbf{Thm.~\ref{thm:1}} ($0\le g\le \tfrac{1}{2}$ uniqueness \& bond-RP) $+$ \textbf{Thm.~\ref{thm:2}} (Marshall-free Laplace bootstrap \& $O(h^4)$ bicubic certificate) $\;\longrightarrow\;$ \textbf{Thm.~\ref{thm:4}} (certified frustrated N\'eel LRO on $[0,\tfrac{1}{20{,}000}]$) $\;|\;$ \textbf{Thm.~\ref{thm:3}} (local Marshall stability \& diagonal ferromagnetism through $g=\tfrac{1}{3}$)};
+
+\end{tikzpicture}
+\caption{Certified ground-state staggered magnetization $\liminf_{L\to\infty} m_x^2(g;L)$ ($m_{\mathrm{N\acute{e}el}}^2 = 3 m_x^2$) in the single-layer 2D spin-$1/2$ isotropic $J_1$--$J_2$ square-lattice Heisenberg antiferromagnet, plotted on identical axes before and after this paper. \textbf{(a)~Before this paper:} rigorous ground-state LRO in the single-layer 2D isotropic $S=1/2$ model was established only at the unfrustrated point $g=0$~\cite{Chadha2026} (using Marshall signs); every $g>0$ remained open since Kishi and Kubo~\cite{KishiKubo1989} ($S\ge 1$). \textbf{(b)~After this paper:} exact continuum curves of Theorem~\ref{thm:4} (eq.~\eqref{eq:5-4}, zero Marshall signs, self-contained width-$12$ $\chi=3072$ strip-MPS energy ceilings) certify strictly positive N\'eel LRO across $g\in[0, 1/20{,}000]$ (solid dark-green curve, remaining positive through $54/1{,}000{,}000$) and independently under both slab-rotated and conservative ordinary-averaged ceilings across $g\in[0, 1/25{,}000]$ (dashed blue curve, remaining positive through $47/1{,}000{,}000$).}
+\label{fig:lro-curves}
+\end{figure}
+
+Turning on a frustrating next-nearest-neighbor antiferromagnetic exchange $g = J_2 / J_1 > 0$ fundamentally changes the mathematical landscape. At any $g > 0$, the lattice ceases to be bipartite, the hypotheses of the Marshall sign theorem~\cite{Marshall1955} and Lieb--Mattis Perron--Frobenius ordering~\cite{LiebMattis1962} no longer hold (even though finite-volume wavefunction signs can persist by continuity at sufficiently small $g$), and standard quantum Monte Carlo encounters the sign problem. Earlier rigorous weak-frustration results established bond reflection positivity for $0 \le g \le 1/2$~\cite{KishiKubo1989} and proved ground-state N\'eel LRO on the 2D square lattice starting at $S \ge 1$ ($g < 0.072$ in~\cite{KishiKubo1989}, with variational spin-wave extensions in~\cite{KishiKubo1990,KishiKubo1991}), in 3D simple-cubic $S = 1/2$ ($g < 0.002$)~\cite{KishiKubo1989}, in the 2D $S = 1/2$ frustrated XXZ regimes~\cite{KuboOhwi1996,SaikaNishimori1992}, and in coupled-layer spin-$1/2$ systems~\cite{IndergandSigrist2007}. Meanwhile, Lieb and Schupp~\cite{LiebSchupp1999} and Kengo Tanaka~\cite{Tanaka2016} analyzed ground-state properties of frustrated Heisenberg models via coefficient-matrix reflection positivity. The singlet conclusions allow degeneracy. For $0 \le g \le 1/2$ we obtain uniqueness on even tori by showing irreducibility from the boundary spins. As noted in~\cite[\S V.B]{Tanaka2016}, rigorous ground-state LRO for the frustrated \textbf{single-layer 2D isotropic spin-$1/2$} $J_1$--$J_2$ square-lattice model remained open.
+
+In this paper we resolve that open problem unconditionally over an explicit continuous frustrated interval $g \in [0, g^*]$ ($g^* = 1/20{,}000$, staying strictly positive through $54/1{,}000{,}000$), using \textbf{zero Marshall sign constraints} in the LRO certificate and self-contained integer-replayed strip-MPS energy ceilings (with zero external uncertified energy inputs). Simultaneously, we prove three companion structural and methodological theorems across the frustrated phase diagram: finite even-torus ground-state uniqueness and strict bond reflection positivity across the entire closed interval $0 \le g \le 1/2$ including the singular boundary $g = 1/2$ (Theorem~\ref{thm:1}); a Marshall-free spacetime Laplace bond-RP bootstrap with an unbuffered finite-torus continuum reduction, hat-basis oversampled primal, and $O(h^4)$ bicubic Bernstein box certification (Theorem~\ref{thm:2}); and near-linear $O(\delta(1+|\log\delta|)^d)$ and strict spatial-average local Marshall-sign stability without symmetry together with certified local diagonal ferromagnetism $\langle S_0^x S_{(1,1)}^x \rangle > 1/1500$ through $g = 1/3$ and $> 1/30$ through $g = 0.1045$ (Theorem~\ref{thm:3}). Table~\ref{tab:comparison} summarizes our results against prior work.
+
+\begin{table}[!t]
+\centering
+\caption{Prior state of the art versus the results of this paper for the 2D spin-$1/2$ $J_1$--$J_2$ square-lattice Heisenberg antiferromagnet.}
+\label{tab:comparison}
+\renewcommand{\arraystretch}{1.20}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}@{}}
+\toprule
+\textbf{Problem} & \textbf{Prior state of the art} & \textbf{This paper} \\
+\midrule
+Frustrated 2D single-layer $S=1/2$ isotropic $J_1$--$J_2$ N\'eel LRO &
+Open for all $g > 0$: $g=0$ only via Marshall signs~\cite{Chadha2026}; frustrated 2D required $S\ge 1$ ($g<0.072$~\cite{KishiKubo1989}), anisotropy~\cite{KuboOhwi1996,SaikaNishimori1992}, or coupled layers~\cite{IndergandSigrist2007} &
+Certified continuum LRO on $g \in [0, 1/20{,}000]$ ($\liminf m_{\mathrm{N\acute{e}el}}^2 > 2.842\times 10^{-5}$, positive to $54/10^6$) and under both ceilings on $[0, 1/25{,}000]$, using \textbf{zero Marshall signs} (Theorem~\ref{thm:4}) \\
+\addlinespace[3pt]
+Finite even-torus ground-state uniqueness \& strict bond-RP &
+Spin-singlet conclusions allowing degeneracy~\cite{LiebSchupp1999,Tanaka2016}; singular boundary $g=1/2$ has $\ker K_{\mathrm{phys}} \ne \{0\}$ &
+Unique spin singlet ($r_L(g)=1$), full-rank half-torus RDM, and strict bond-RP across the \textbf{closed interval} $0 \le g \le 1/2$ including $g=1/2$ (Theorem~\ref{thm:1}) \\
+\addlinespace[3pt]
+Marshall-free continuum bootstrap \& outer certification &
+Static RP alone insufficient at $S=1/2$; naive nodal-quadrature discretizations drift by $\sim 10^{-3}$ between nodes &
+Spacetime Laplace bond-RP ($0\le g\le 1/2$), unbuffered continuum reduction, $K=22/N=66$ hat-basis primal, $O(h^4)$ bicubic Bernstein boxes ($1.4\times 10^{-5}$ overhead) (Theorem~\ref{thm:2}) \\
+\addlinespace[3pt]
+Local Marshall-sign stability at positive frustration $g > 0$ &
+Marshall theorem~\cite{Marshall1955} fails for all $g > 0$; no quantitative spatial-average stability bound &
+Fixed-packing $O(\delta(1+|\log\delta|)^d)$ bound and symmetry-free strict spatial-average positivity of every local fixed-$S^z$ block for $\delta \le \delta_0(A)$ (Theorem~\ref{thm:3}) \\
+\addlinespace[3pt]
+Certified local diagonal ferromagnetism \& energy defect &
+Elementary bound $\delta(g) \le 5g/4$; no certified macroscopic window for $c_2^{(S)}(g) > 0$ &
+Exact $9$-site integer Schur certificates prove $c_2^{(S)}(g) > 1/1500$ on $[0, 1/3]$, $> 1/30$ on $[0, 0.1045]$, and $\delta(g) \le 0.2981 g$ on $[0, 0.10]$ (Theorem~\ref{thm:3}, \S\ref{subsec:4-2}) \\
+\addlinespace[3pt]
+Self-contained thermodynamic energy ceilings &
+External QMC or uncertified variational ceilings &
+Two integer-replayed width-$12$, $\chi=3072$ strip-MPS ceilings valid for all $g \ge 0$ (within $0.23\%$ of QMC~\cite{Sandvik1997} at $g=0$; \S\ref{subsec:5-1}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Model, notation, and definitions}\label{subsec:1-2}
+
+Let $\Lambda_L = (\mathbb{Z}/L\mathbb{Z})^2$ be an even square torus of side $L \ge 4$ with $N = L^2$ sites. At each site $i = (i_1, i_2) \in \Lambda_L$ act spin-$1/2$ operators $\mathbf{S}_i = \frac{1}{2}\boldsymbol{\sigma}_i$. For $g \ge 0$, the isotropic $J_1$--$J_2$ Hamiltonian is
+\begin{equation}\label{eq:1-1}
+H_L(g) \;=\; H_{0,L} + g V_L \;=\; \sum_{\langle i,j \rangle} \mathbf{S}_i \cdot \mathbf{S}_j \;+\; g \sum_{\langle\langle i,j \rangle\rangle} \mathbf{S}_i \cdot \mathbf{S}_j,
+\end{equation}
+where $\langle i,j \rangle$ runs over unordered nearest-neighbor pairs ($2N$ bonds) and $\langle\langle i,j \rangle\rangle$ runs over unordered next-nearest-neighbor diagonal pairs ($2N$ bonds). Let $P_{0,L}(g)$ denote the orthogonal projection onto the ground-state eigenspace of $H_L(g)$, of rank $r_L(g) = \operatorname{Tr} P_{0,L}(g)$, and define the canonical ground-state expectation $\omega_{0,L,g}(B) = \operatorname{Tr}(P_{0,L}(g) B) / r_L(g)$. (Theorem~\ref{thm:1} proves $r_L(g) = 1$ for all even $L \ge 4$ and $0 \le g \le 1/2$.)
+
+Set the staggered sign $\eta_i = (-1)^{i_1 + i_2}$, staggered spin $X_i^a = \eta_i S_i^a$ ($a \in \{x, y, z\}$), and staggered Fourier mode
+\begin{equation}\label{eq:1-2}
+A(\mathbf{k}) \;=\; N^{-1/2} \sum_{i \in \Lambda_L} e^{i \mathbf{k} \cdot i} X_i^z, \qquad \mathbf{k} \in \Lambda_L^* = \frac{2\pi}{L}\Lambda_L,
+\end{equation}
+so that $\mathbf{k} = \mathbf{0}$ corresponds to the N\'eel ordering wavevector $(\pi, \pi)$ in physical spin coordinates. The one-component staggered magnetization squared at volume $L$ is (equating $X^z$ in~\eqref{eq:1-2} and $S^x$ in~\eqref{eq:1-3} by global $SU(2)$ invariance)
+\begin{equation}\label{eq:1-3}
+m_x^2(g; L) \;=\; \frac{1}{N} \omega_{0,L,g}\!\left(A(\mathbf{0})^\dagger A(\mathbf{0})\right) \;=\; \frac{1}{N^2} \sum_{i,j \in \Lambda_L} \eta_i \eta_j \, \omega_{0,L,g}(S_i^x S_j^x),
+\end{equation}
+and by $SU(2)$ invariance the full N\'eel order parameter squared is $m_{\mathrm{N\acute{e}el}}^2(g; L) = 3 m_x^2(g; L)$. We also write $c(\mathbf{r}) = \omega_{0,L,g}(\sigma_0^x \sigma_{\mathbf{r}}^x)$ for the Pauli-normalized spin correlation ($c_1 = c(1,0)$, $c_2 = c(1,1) = 4\langle S_0^x S_{(1,1)}^x \rangle$), so the energy per site is $e_L(g) = \frac{3}{2} c_1 + \frac{3}{2} g c_2$. In spin-$\mathbf{S}$ normalization, we denote the physical diagonal correlation by $c_2^{(S)} = \langle S_0^x S_{(1,1)}^x \rangle = \frac{1}{4} c_2$; we state the normalization explicitly wherever it appears.
+
+\subsection{Statements of the main theorems}\label{subsec:1-3}
+
+\begin{theorem}[Frustrated bond reflection positivity and closed-interval uniqueness]\label{thm:1}
+On every even square torus $\Lambda_L$ ($L \ge 4$) and for every $g \in [0, 1/2]$:
+\begin{enumerate}
+\item $H_L(g)$ satisfies exact bond reflection positivity with respect to bond mirrors perpendicular to either coordinate axis and Gaussian domination with dispersion
+\begin{equation}\label{eq:1-4}
+\begin{aligned}
+E_g(\mathbf{k}) &\;=\; 2(2 - \cos k_1 - \cos k_2) - 4g(1 - \cos k_1 \cos k_2) \\
+&\;=\; 2(1 - 2g)(2 - \cos k_1 - \cos k_2) + 4g(1 - \cos k_1)(1 - \cos k_2).
+\end{aligned}
+\end{equation}
+In particular, $E_g(\mathbf{k}) \ge (1 - 2g) E_0(\mathbf{k}) > 0$ for all $\mathbf{k} \ne \mathbf{0}$ and $0 \le g < 1/2$.
+\item Taking $\beta \to \infty$ at fixed $L$ yields $P_{0,L}(g) A(\mathbf{k}) P_{0,L}(g) = 0$ and the exact zero-temperature inverse-energy bound $2 m_{-1}(\mathbf{k}) \le 1 / E_g(\mathbf{k})$ whenever $E_g(\mathbf{k}) > 0$, without assuming uniqueness.
+\item Independently, for \textbf{every $g \in [0, 1/2]$}---including the singular boundary $g = 1/2$ where the physical crossing matrix $K_{\mathrm{phys}} = I + \frac{1}{2}(T + T^{-1})$ has a nontrivial kernel---the ground state on $\Lambda_L$ is a \textbf{unique spin singlet} ($r_L(g) = 1$), the half-torus reduced density matrix has full rank, and bond reflection positivity is strict ($\omega_{0,L,g}(B\Theta(B)) > 0$ for every nonzero half-torus operator $B$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Spacetime Laplace bond-RP bootstrap and bicubic certification]\label{thm:2}
+On even square tori $\Lambda_L$ ($L \ge 4$):
+\begin{enumerate}
+\item For all $g \in [0, 1/2]$, imaginary-time evolution preserves bond reflection positivity, yielding positive semidefinite multi-rate real-resolvent (Laplace) reflection matrices $\mathcal{H}_L(k_2) \succeq 0$ at every transverse momentum $k_2$, with zero Marshall sign assumptions.
+\item For all $g \in [0, 1/2)$, any nonnegative continuous piecewise-linear transverse dual multiplier profile $R(k_2) \succeq 0$ (supported on rational rates $\lambda_a > 0$), even-moment pricing polynomials, and outer-zone spectral cap polynomials satisfying a certified rational-function lower bound over $\mathbf{k} \in [-\pi, \pi]^2 \setminus [-\varepsilon, \varepsilon]^2$ yields an exact finite-$L$ lower bound on $(s + \alpha_0) m_x^2(g; L)$ with \textbf{no zero-momentum buffer}, whose $L \to \infty$ limit eliminates all finite-size discretization error analytically.
+\item For all $g \in [0, 1/2)$, representing the primal reflection constraints through transverse hat averages $\mathcal{H}_j^{\mathrm{hat}} = \sum_{q=1}^N p_q \phi_j(\theta_q) \mathcal{H}(\theta_q) \succeq 0$ ($K$ knots oversampled on $N$ quadrature nodes) automatically yields a continuous piecewise-linear PSD dual profile $R(\theta) \succeq 0$ on $[0, \pi]$, while tensor bicubic Bernstein interpolation on rational nodes $\{0, 1/4, 3/4, 1\}$ (exact univariate remainder constant $1/1536$, Lebesgue constant $5/3$, no mixed-derivative bound required) paired with a geometric-remainder $1/(2E_g)$ integrator yields an $O(h^4)$ pointwise-certified outer-zone continuum enclosure.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+In our $K = 22$, $N = 66$ numerical discretizations (Section~\ref{subsec:3-3}), switching from nodal constraints to hat averages empirically suppresses inter-node quadrature drift by over two orders of magnitude, and the bicubic Bernstein outer certificate reduces total outer-zone continuum enclosure overhead to $1.4 \times 10^{-5}$.
+\end{remark}
+
+\begin{theorem}[Local Marshall-sign stability and local diagonal ferromagnetism]\label{thm:3}
+\leavevmode
+\begin{enumerate}
+\item \emph{Marked-Dyson and connected-component sign stability:} In any state on $\Lambda_L$ with unfrustrated energy-density excess $\delta = (\omega(H_{0,L}) - E_{\min}(H_{0,L}))/N$, the spatial average of any fixed balanced local spin-flip observable $X$ of exchange distance $d$ on a connected $p$-site core satisfies $\omega(\bar{X}) \ge -C \delta (1 + |\log \delta|)^d$ at \textbf{fixed packing density} independent of $\delta$ (Theorems~\ref{thm:3a}--\ref{thm:3b}, refining both the $O(\delta^{1/d})$ bound and the $O(\delta(1+|\log\delta|)^{d+2})$ separated-component bound).
+\item \emph{Strict local Marshall signs without symmetry:} For any fixed finite subset $A$ of $q$ sites, there exist explicit constants $\delta_0(A) > 0$, $h(A) > 0$, and $L_0(A)$ such that for every state with $\delta \le \delta_0(A)$ on even tori $L \ge L_0(A)$, the translation-averaged Marshall-gauged reduced density matrix $\sigma_A$ has \textbf{every} entry in every fixed-$S^z$ block satisfying $\operatorname{Re} (\sigma_A)_{x,y} \ge h(A) > 0$, with no $SU(2)$, translation, or eigenstate hypothesis (Theorem~\ref{thm:3c}). In particular, every fixed finite list of local balanced flips remains strictly positive for $H_L(g)$ ground states over an explicit interval $0 \le g \le g^*_{\mathrm{list}}$ (using the $SU(2)$-invariant sharpening of Section~\ref{subsec:4-1}, e.g., $g^* = 10^{-18}$ for distance-$2$ pairs and $10^{-112}$ for all balanced flips on a $4$-site core).
+\item \emph{Certified local diagonal ferromagnetism:} Independently of any LRO proof, exact integer $9$-site Schur-complement certificates combined with cold-verified width-$12$ strip-MPS energy ceilings prove in all symmetric thermodynamic ground-state limits that $c_2^{(S)}(g) = \langle S_0^x S_{(1,1)}^x \rangle > 1/1500$ for all $0 \le g \le 1/3$, and $c_2^{(S)}(g) > 1/30$ ($6 c_2^{(S)}(g) > 1/5$) for all $0 \le g \le 0.1045$, bounding the thermodynamic unfrustrated energy defect by $\delta(g) \le 0.2981 g$ on $[0, 0.10]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Cold-certified continuum N\'eel LRO over {$g \in [0, g^*]$}, zero Marshall signs]\label{thm:4}
+Combining Theorems~\ref{thm:1} and~\ref{thm:2} with two independently integer-replayed width-$12$ ($\chi = 3072$) strip-MPS variational energy ceilings, seven independently verified exact integer $4 \times 4$ kinematic operator inequalities (all certified across the $12{,}870$-state central sector), a $5$-rate ($\{1/4, 1/2, 1, 2, 4\}$) $22$-knot bicubic outer certificate, and a direct integer-factored affine dual witness $z(g) = z_0 + g z_1 \in \mathcal{K}^*$ (no solver-matrix input, all physical residuals explicitly charged, pure unit Pauli bounds $|y_W| \le 1$), every thermodynamic limit of ground states of $H_L(g)$ on even square tori satisfies:
+\begin{itemize}
+\item On \textbf{$g \in [0, 1/20{,}000]$} ($5 \times 10^{-5}$, slab-rotated energy ceiling):
+\[
+\liminf_{L\to\infty} m_x^2(g; L) \;>\; 9.476 \times 10^{-6}, \qquad \liminf_{L\to\infty} m_{\mathrm{N\acute{e}el}}^2(g; L) \;>\; 2.842 \times 10^{-5}
+\]
+(remaining strictly positive, $m_x^2(g) > 5.29 \times 10^{-7}$, through $g = 54/1{,}000{,}000$);
+\item On \textbf{$g \in [0, 1/25{,}000]$} ($4 \times 10^{-5}$, certified under \textbf{both} energy ceilings independently):
+\begin{align*}
+\liminf_{L\to\infty} m_x^2(g; L) &\;>\; 3.184 \times 10^{-5}\quad\text{(slab-rotated)}, \\
+\liminf_{L\to\infty} m_x^2(g; L) &\;>\; 1.776 \times 10^{-5}\quad\text{(ordinary averaged)}
+\end{align*}
+(with the conservative ordinary-averaged ceiling remaining strictly positive, $m_x^2(g) > 2.11 \times 10^{-6}$, through $g = 47/1{,}000{,}000$);
+\item On \textbf{$g \in [0, 1/50{,}000]$} ($2 \times 10^{-5}$, certified under \textbf{both} energy ceilings independently):
+\begin{align*}
+\liminf_{L\to\infty} m_x^2(g; L) &\;>\; 7.655 \times 10^{-5}\quad\text{(slab-rotated)}, \\
+\liminf_{L\to\infty} m_x^2(g; L) &\;>\; 6.248 \times 10^{-5}\quad\text{(ordinary averaged)}.
+\end{align*}
+\end{itemize}
+\end{theorem}
+
+The computer-assisted verification scripts and raw variational strip-MPS tensors are archived in the companion Zenodo deposit and GitHub repository alongside this paper (see Section~\ref{subsec:6-1} for an overview of the certified components).
+
+\section{Frustrated bond reflection positivity, infrared bound, and closed-interval uniqueness (\texorpdfstring{Theorem~\ref{thm:1}}{Theorem 1.1})}\label{sec:2}
+
+\subsection{Cross-plane kernel and bond reflection positivity}\label{subsec:2-1}
+
+Split the even torus $\Lambda_L$ ($L \ge 4$) into two congruent halves $\Lambda_L^-, \Lambda_L^+$ by a pair of opposite \textbf{bond} mirror planes perpendicular to the first (or second) coordinate axis. Let $\theta$ be the geometric reflection swapping $\Lambda_L^-$ and $\Lambda_L^+$, and let $\Theta$ be the antilinear operator map combining $\theta$ with single-site spin time reversal: $\Theta$ is multiplicative, preserves adjoints, conjugates traces, and acts on spins by $\Theta(S_i^a) = -S_{\theta i}^a$. Because $\theta$ reverses sublattice parity ($\eta_{\theta i} = -\eta_i$), the staggered spins satisfy $\Theta(X_i^a) = X_{\theta i}^a$ for all $a \in \{x, y, z\}$.
+
+Set $J'_{ij} = -\eta_i \eta_j J_{ij}$, so $J'_{ij} = +1$ on nearest-neighbor edges and $J'_{ij} = -g$ on diagonals. Up to an additive constant, summing over unordered pairs $\{i,j\}$,
+\begin{equation}\label{eq:2-1}
+H_L(g) \;=\; \frac{1}{2} \sum_{\{i,j\}} J'_{ij} \sum_{a \in \{x,y,z\}} (X_i^a - X_j^a)^2 + \mathrm{const}.
+\end{equation}
+For one fixed spin component $a$ and any real site field $h : \Lambda_L \to \mathbb{R}$, define the shifted Hamiltonian $H_L(g; h)$ by replacing $X_i^a \mapsto X_i^a - h_i I$ in~\eqref{eq:2-1}. Across each of the two mirror interfaces, the crossing coupling matrix acting along the transverse cycle of length $L$ is
+\begin{equation}\label{eq:2-2}
+K \;=\; I - g(T + T^{-1})
+\end{equation}
+in staggered coordinates (equivalently $K_{\mathrm{phys}} = I + g(T + T^{-1})$ in physical spin coordinates with time reversal), where $T$ shifts by one lattice spacing along the interface. Its eigenvalues are $1 - 2g \cos p \ge 1 - 2g \ge 0$ for all $g \in [0, 1/2]$. Writing a real symmetric factorization $K = R^\top R$, the cross-interface terms of $-H_L(g; h)$ decompose as $\sum_\nu L_\nu(h^-) \Theta(L_\nu(h^+))$ where $L_\nu(h^-)$ are real linear combinations of $(X_i^a - h_i I)$ on the left boundary weighted by the rows of $R$, and the one-sided quadratic terms depend only on row/column sums of $K$ (which are equal and therefore symmetric under reflection).
+
+Expanding $Z(h) = \operatorname{Tr}\exp(-\beta H_L(g; h))$ in a time-ordered Duhamel series in the cross-interface operators around the decoupled half-torus Hamiltonians, every term factors into a left trace times the complex conjugate of a right trace with identical nonnegative simplex weights. Applying Cauchy--Schwarz over the ordered histories (cf.~\cite[Lemma~3.3]{Lees2014}) yields
+\begin{equation}\label{eq:2-3}
+Z(h)^2 \;\le\; Z(h^L) Z(h^R),
+\end{equation}
+where $h^L, h^R$ denote the mirror-symmetrized extensions of the left and right halves of $h$. At $h = 0$, inserting $B \Theta(B)$ for any operator $B$ supported on $\Lambda_L^-$ gives a sum of squared moduli, proving positive semidefiniteness of $[\omega_{\beta,L,g}(B_\alpha \Theta(B_\gamma))]$ for every family of half-torus operators and both mirror orientations.
+
+\subsection{Gaussian domination and degeneracy-safe $\beta \to \infty$ infrared bound}\label{subsec:2-2}
+
+Let $D_g$ be the quadratic form $(h, D_g h) = \sum_{\{i,j\}} J'_{ij}(h_i - h_j)^2$, whose Fourier multiplier is precisely $E_g(\mathbf{k})$ in~\eqref{eq:1-4}. Then
+\begin{equation}\label{eq:2-4}
+H_L(g; h) \;=\; H_L(g) - \sum_i (D_g h)_i X_i^a + \frac{1}{2}(h, D_g h) I.
+\end{equation}
+For $\beta > 0$, $Z(h)$ depends only on $h \pmod{\ker D_g}$ and decays to $0$ as $\|h_\perp\| \to \infty$, so a global maximizer exists. Choosing a maximizer minimizing the number of unequal nearest-neighbor pairs and cutting through any remaining unequal nearest-neighbor bond via~\eqref{eq:2-3} produces a mirror-symmetrized maximizer with strictly fewer unequal pairs---a contradiction. Thus $Z(h) \le Z(0)$ for all $h \in \mathbb{R}^{\Lambda_L}$ and all $0 \le g \le 1/2$.
+
+Differentiating $\log Z(th)$ twice at $t = 0$ (using $\omega_{\beta}(X_i^a) = 0$ by $SU(2)$ symmetry) yields $\int_0^\beta \omega_\beta(e^{sH} V e^{-sH} V)\, ds \le (h, D_g h)$ for $V = \sum_i (D_g h)_i X_i^a$. For any $\mathbf{k} \in \Lambda_L^*$ with $E_g(\mathbf{k}) > 0$, testing with the real and imaginary parts of $N^{-1/2} e^{i\mathbf{k}\cdot i} / E_g(\mathbf{k})$ and summing gives the finite-temperature Duhamel susceptibility bound
+\begin{equation}\label{eq:2-5}
+\chi_{\beta,L,g}(\mathbf{k}) \;:=\; \int_0^\beta \omega_{\beta,L,g}\!\left(e^{s H_L(g)} A(\mathbf{k})^\dagger e^{-s H_L(g)} A(\mathbf{k})\right) ds \;\le\; \frac{1}{E_g(\mathbf{k})}.
+\end{equation}
+
+To pass to $\beta \to \infty$ at fixed $L$ without assuming uniqueness, shift $H_L(g)$ so its ground energy is $0$ with eigenvalues $e_n \ge 0$. In the eigenbasis of $H_L(g)$, the coefficient of $|A_{nm}|^2$ in $\chi_{\beta,L,g}(\mathbf{k})$ before dividing by $\sum_n e^{-\beta e_n}$ is $\beta e^{-\beta e_m}$ when $e_n = e_m$ and $(e^{-\beta e_m} - e^{-\beta e_n})/(e_n - e_m) > 0$ when $e_n \ne e_m$. The ground-ground block contributes $(\beta / r_L) \|P_{0,L} A(\mathbf{k}) P_{0,L}\|_{\mathrm{HS}}^2 + o(\beta)$, so the uniform bound $1/E_g(\mathbf{k})$ forces $P_{0,L}(g) A(\mathbf{k}) P_{0,L}(g) = 0$ whenever $E_g(\mathbf{k}) > 0$. Defining the discrete positive spectral measure $\mu_{\mathbf{k},L,g}$ on $(0, \infty)$ by placing weight $|A_{nm}|^2 / r_L$ at frequency $e_n > 0$ (summed over ground $m$ and excited $n$), the excited-excited terms vanish exponentially as $\beta \to \infty$, while inversion $\mathbf{k} \mapsto -\mathbf{k}$ pairs the two ground-excited orientations equally. Hence for all $E_g(\mathbf{k}) > 0$:
+\begin{equation}\label{eq:2-6}
+\begin{aligned}
+m_0(\mathbf{k}) &\;=\; \int \mathrm{d}\mu_{\mathbf{k}} \;=\; \omega_{0,L,g}(A(\mathbf{k})^\dagger A(\mathbf{k})), \\
+2 m_{-1}(\mathbf{k}) &\;=\; 2 \int \omega^{-1}\,\mathrm{d}\mu_{\mathbf{k}} \;=\; \lim_{\beta\to\infty} \chi_{\beta,L,g}(\mathbf{k}) \;\le\; \frac{1}{E_g(\mathbf{k})},
+\end{aligned}
+\end{equation}
+and every odd moment $m_{2j+1}(\mathbf{k}) = \int \omega^{2j+1} \mathrm{d}\mu_{\mathbf{k}}$ equals $\frac{1}{2} \omega_{0,L,g}([A(\mathbf{k})^\dagger, \operatorname{ad}_{H_L(g)}^{2j+1}(A(\mathbf{k}))])$ by spatial inversion. Moreover,~\eqref{eq:1-4} gives the monotone infrared envelope $E_g(\mathbf{k}) \ge (1 - 2g) E_0(\mathbf{k})$ for all $g \in [0, 1/2)$.
+
+\subsection{Closed-interval ground-state uniqueness and strict reflection positivity ($0 \le g \le 1/2$)}\label{subsec:2-3}
+
+We now prove that $r_L(g) = 1$ (unique spin singlet) and that bond reflection positivity is strict on every even square torus $\Lambda_L$ ($L \ge 4$) across the \textbf{entire closed interval} $0 \le g \le 1/2$, closing the singular endpoint $g = 1/2$.
+
+Choose an orthonormal basis on $\Lambda_L^-$ and its time-reversed reflected basis on $\Lambda_L^+$, identifying any state vector with its coefficient matrix $C$ in Hilbert--Schmidt space. As in~\cite{LiebSchupp1999}, the Hamiltonian acts as the self-adjoint superoperator
+\begin{equation}\label{eq:2-7}
+\mathcal{H}(C) \;=\; H_- C + C H_- - \sum_\nu B_\nu C B_\nu,
+\end{equation}
+where $H_-$ is the half-torus Hamiltonian and the Hermitian crossing operators $B_\nu$ are obtained from a symmetric square root of $K_{\mathrm{phys}} = I + g(T + T^{-1})$ on both boundary columns and all three spin axes $a \in \{x, y, z\}$. Adjoint closure gives a nonzero Hermitian ground matrix, and replacing any Hermitian $C$ by $|C|$ preserves $\|C\|_{\mathrm{HS}}$ and $\operatorname{Tr}(H_- C^2)$ while never increasing $-\sum_\nu \operatorname{Tr}(C B_\nu C B_\nu) = -\sum_{\nu,\alpha,\beta} \lambda_\alpha \lambda_\beta |(B_\nu)_{\alpha\beta}|^2$. Thus there exists a nonzero positive semidefinite ground matrix $P \succeq 0$.
+
+If $v \in \ker P$, evaluating $\langle v, \mathcal{H}(P) v \rangle = E_0 \langle v, P v \rangle = 0$ yields $\sum_\nu \|P^{1/2} B_\nu v\|^2 = 0$, so every $B_\nu$ preserves $\ker P$; then $\mathcal{H}(P) v = 0$ implies $P H_- v = 0$, so $H_-$ also preserves $\ker P$. Thus $\ker P$ is invariant under the unital complex $*$-algebra $\mathcal{A}$ generated by $\{B_\nu\}$ and $H_-$. We show $\mathcal{A} = \mathcal{B}(\mathcal{H}_-)$ for \textbf{all} $0 \le g \le 1/2$:
+\begin{itemize}
+\item \textbf{Case $0 \le g < 1/2$:} $K_{\mathrm{phys}} = I + g(T + T^{-1})$ is strictly positive definite, so the real span of the boundary operators $\{B_\nu\}$ equals the span of all single-site boundary spins $\{S_{0,y}^a\}$. Hence $\mathcal{A}$ contains the full matrix algebra on column $0$. Inductively, if $\mathcal{A}$ contains all matrices on columns $0, \dots, j$, subtract the internal Hamiltonian on those columns from $H_-$ and extract the coefficient of $S_{j,y}^a$ by normalized partial trace (an algebraic operation using matrix units $\sum_\alpha (E_{\alpha\beta} \otimes I) M (E_{\gamma\alpha} \otimes I)$). This places the $K_{\mathrm{phys}}$-weighted spins $S_{j+1,y}^a + g(S_{j+1,y-1}^a + S_{j+1,y+1}^a)$ in $\mathcal{A}$; inverting $K_{\mathrm{phys}}$ yields all single-site spins on column $j+1$. By induction, $\mathcal{A} = \mathcal{B}(\mathcal{H}_-)$.
+\item \textbf{Singular boundary $g = 1/2$:} Here $K_{\mathrm{phys}} = I + \frac{1}{2}(T + T^{-1}) = \frac{1}{2}(I + T)^\top (I + T)$ is singular (its kernel is the alternating transverse mode). Choosing the square root $R = (I + T)/\sqrt{2}$ gives crossing operators $(S_{0,y}^a + S_{0,y+1}^a)/\sqrt{2} \in \mathcal{A}$. Although their linear span misses the alternating mode, their \textbf{commutators} generate every single-site spin directly: for cyclic $(a,b,c)$ and every $y \in \mathbb{Z}/L\mathbb{Z}$ (including $L = 4$, where the two pairs share only site $y$),
+\begin{equation}\label{eq:2-8}
+[S_{0,y-1}^a + S_{0,y}^a,\; S_{0,y}^b + S_{0,y+1}^b] \;=\; i S_{0,y}^c \;\in\; \mathcal{A}.
+\end{equation}
+Hence $\mathcal{A}$ contains the full matrix algebra on column $0$. Inductively, extracting the coefficient of $S_{j,y}^a$ from $H_-$ places $K_{\mathrm{phys}}$-weighted spins $S_{j+1,y}^a + \frac{1}{2}(S_{j+1,y-1}^a + S_{j+1,y+1}^a)$ in $\mathcal{A}$. Since $\ker K_{\mathrm{phys}} = \ker(I + T)$, the real row spaces of $K_{\mathrm{phys}}$ and $I + T$ coincide; thus every adjacent sum $S_{j+1,y}^a + S_{j+1,y+1}^a$ lies in $\mathcal{A}$, and applying~\eqref{eq:2-8} recovers all single-site spins on column $j+1$ without inverting $K_{\mathrm{phys}}$. By induction, $\mathcal{A} = \mathcal{B}(\mathcal{H}_-)$.
+\end{itemize}
+
+Because $\mathcal{A}$ acts irreducibly on $\mathcal{H}_-$, $\ker P = \{0\}$, so every nonzero PSD ground matrix $P$ is strictly positive definite. If $Q$ were any linearly independent Hermitian ground matrix, $Q - \lambda_{\min}(P^{-1/2} Q P^{-1/2}) P$ would be a nonzero singular PSD ground matrix, a contradiction. By adjoint closure the ground space is one-dimensional ($r_L(g) = 1$), and $SU(2)$ invariance forces a total spin singlet. Finally, normalizing $\operatorname{Tr}(P^2) = 1$, for every nonzero half-torus operator $B$,
+\begin{equation}\label{eq:2-9}
+\omega_{0,L,g}(B \Theta(B)) \;=\; \operatorname{Tr}(P B P B^\dagger) \;=\; \|P^{1/2} B P^{1/2}\|_{\mathrm{HS}}^2 \;>\; 0,
+\end{equation}
+so the half-torus reduced density matrix $P^2$ has full rank and bond reflection positivity is strict on the entire closed interval $0 \le g \le 1/2$. This proves Theorem~\ref{thm:1}. \qed
+
+\section{Spacetime Laplace bond-RP bootstrap and bicubic outer certification (\texorpdfstring{Theorem~\ref{thm:2}}{Theorem 1.2})}\label{sec:3}
+
+To certify N\'eel order at $g > 0$ without Marshall signs, static reflection positivity alone is insufficient: we need momentum- and frequency-resolved constraints valid for all $0 \le g \le 1/2$.
+
+\subsection{Spacetime reflection positivity and projected Laplace tests}\label{subsec:3-1}
+
+Fix a finite even square torus $\Lambda_L$ ($L \ge 4$) and $0 \le g \le 1/2$. Let $1 \le r \le L/2$, and index distances from the bond mirror by $i, j = 0, \dots, r-1$ so the paired columns are $-i$ and $1 + j$. Writing $X_u(t) = e^{t H_L(g)} X_u^z e^{-t H_L(g)}$ for the imaginary-time staggered spin at site $u$, define for $s, t \in (0, \beta)$ the spacetime history kernel
+\begin{equation}\label{eq:3-1}
+K_\beta\big((i, y, s), (j, y', t)\big) \;=\; \omega_{\beta,L,g}\!\left(\mathcal{T}\, X_{(-i, y)}(s)\, X_{(1 + j, y')}(t)\right),
+\end{equation}
+where $\mathcal{T}$ places the later insertion on the left. This kernel is positive semidefinite: expanding the free intervals between insertions in the crossing terms of Section~\ref{subsec:2-1} at fixed ordered crossing times and labels, the left trace depends on the insertion at $s$ alone (the two free intervals separated only by the right insertion at $t$ combine), the right trace is the complex conjugate of the same function evaluated at $(j, y', t)$, spatial reflection preserves time order, and the nonnegative history measure is independent of the insertion labels. Thus~\eqref{eq:3-1} is an absolutely convergent Gram representation with zero Marshall sign assumptions; at equal times the two insertions commute.
+
+Testing the transverse coordinates against $L^{-1/2} e^{i k_2 y}$, where each momentum coordinate ranges over $(2\pi/L)\mathbb{Z}$ modulo $2\pi$, Fourier inversion and coordinate reflections yield the longitudinal factor $\cos((i + j + 1) k_1)$. Shifting both insertion times by $\beta/2$ and sending $\beta \to \infty$ at fixed $L$, the spectral expansion converges to the integral of $e^{-\omega |s - t|}$ against the spectral measure $\mathrm{d}\mu_{\mathbf{k}}(\omega)$ of Section~\ref{subsec:2-2} (with spatial inversion equating the two time orientations). Because the unique singlet ground state of Section~\ref{subsec:2-3} has zero expectation of every spin, the finite-volume spectral measure has no ground-ground atom even at $\mathbf{k} = \mathbf{0}$; in particular, its \textbf{entire} equal-time mass at zero momentum is $m_0(\mathbf{0}) = L^2 q_L$, where $q_L = m_x^2(g; L)$.
+
+Because the limiting kernel is continuous, bounded, and positive semidefinite at fixed $L$, finite sums approximate integration against any finite signed test measures on $[0, \infty)$. For a finite set $\mathcal{A}$ of distinct strictly positive rates (in Theorem~\ref{thm:4}, $\mathcal{A} = \{1/4, 1/2, 1, 2, 4\}$), use
+\begin{equation}\label{eq:3-2}
+\mathrm{d}\nu_0(t) = \mathrm{d}\delta_0(t), \qquad \mathrm{d}\nu_a(t) = \mathrm{d}\delta_0(t) - a e^{-a t}\, \mathrm{d}t \qquad (a \in \mathcal{A}).
+\end{equation}
+With $f_a(\omega) = \omega / (\omega + a)$, integrating $e^{-\omega |s - t|}$ against $\mathrm{d}\nu_a(s)\mathrm{d}\nu_b(t)$ yields the exact zero-double-pole projected-time kernel
+\begin{equation}\label{eq:3-3}
+G_{00}(\omega) = 1, \qquad G_{0a}(\omega) = G_{a0}(\omega) = f_a(\omega), \qquad G_{ab}(\omega) = \frac{a f_a(\omega) + b f_b(\omega)}{a + b} \qquad (a, b > 0),
+\end{equation}
+with diagonal $G_{aa}(\omega) = f_a(\omega)$ (splitting the double exponential integral at $s = t$ gives $[(\omega + a)^{-1} + (\omega + b)^{-1}]/(a + b)$ before multiplying by $ab$ and adding the point-mass terms). The positive semidefinite spacetime reflection matrix at every transverse momentum $k_2$ is therefore
+\begin{equation}\label{eq:3-4}
+\big[\mathcal{H}_L(k_2)\big]_{(a,i),(b,j)} \;=\; \frac{1}{L}\sum_{k_1} \cos\!\big((i + j + 1) k_1\big) \int G_{ab}(\omega)\, \mathrm{d}\mu_{\mathbf{k}}(\omega) \;\succeq\; 0.
+\end{equation}
+
+The same holds with coordinates exchanged. Let $R(k_2) \succeq 0$ be a continuous real symmetric positive semidefinite dual multiplier profile on these indices: at each of the $K$ transverse knots ($K = 22$ in our certificate), $R$ is an exact Gram square of a dyadic integer factor, and between knots the \textbf{matrices} $R(k_2)$ themselves (not the factors) are interpolated by nonnegative convex linear combinations in $|k_2|/\pi$, extended constantly beyond the outer knots. Define
+\begin{equation}\label{eq:3-5}
+\begin{aligned}
+\Psi_x(k_1, k_2) &\;=\; \sum_{a,b,i,j} R_{(a,i),(b,j)}(k_2) \cos\!\big((i + j + 1) k_1\big) G_{ab}(\omega), \\
+\Psi(\mathbf{k}, \omega) &\;=\; \frac{1}{2}\big[\Psi_x(k_1, k_2) + \Psi_x(k_2, k_1)\big] \;=\; \psi_0(\mathbf{k}) + \sum_{a \in \mathcal{A}} \psi_a(\mathbf{k}) f_a(\omega).
+\end{aligned}
+\end{equation}
+Averaging the two nonnegative transverse traces gives $N^{-1}\sum_{\mathbf{k}} \int \Psi(\mathbf{k}, \omega)\, \mathrm{d}\mu_{\mathbf{k}}(\omega) \ge 0$, with origin equal-time weight $\alpha_0 := \psi_0(\mathbf{0}) = \sum_{i,j} R_{(0,i),(0,j)}(0) \ge 0$.
+
+\subsection{Unbuffered finite-torus bound and continuum limit}\label{subsec:3-2}
+
+Fix $0 \le g \le b < 1/2$. Let $p_0 = w$, $p_2 = b_2$, $p_4 = b_4$ be whole-zone trigonometric polynomials with $s := -w(\mathbf{0}) > 0$. Write $\langle \cdot \rangle_L = N^{-1}\sum_{\mathbf{k}}$ and let $U = \{\max_i |k_i| \le \pi h\}$ ($0 < h < 1$; in Theorem~\ref{thm:4}, $h = 2^{-17}$). On the outer zone $U^c$, suppose $\lambda_0(\mathbf{k}) \ge 0$ and that for every $\omega > 0$,
+\begin{equation}\label{eq:3-6}
+\frac{\lambda_0(\mathbf{k})}{\omega} + \sum_{n \in \{1, 3, 5\}} \lambda_n(\mathbf{k}) \omega^n + w(\mathbf{k}) + b_2(\mathbf{k})\omega^2 + b_4(\mathbf{k})\omega^4 - \Psi(\mathbf{k}, \omega) \;\ge\; 0.
+\end{equation}
+Clearing denominators by $\omega \prod_{a \in \mathcal{A}}(\omega + a)$ yields a polynomial of degree at most $6 + |\mathcal{A}|$ on $\omega \ge 0$. Integrating~\eqref{eq:3-6} against $\mathrm{d}\mu_{\mathbf{k}}(\omega)$ on $U^c$, applying~\eqref{eq:2-6} to $\lambda_0 \ge 0$, adding the full nonnegative reflection trace from~\eqref{eq:3-5} so its exterior part cancels, completing the three whole-zone sums, and collecting the static terms at $\mathbf{k} = \mathbf{0}$ (where $m_0(\mathbf{0}) = L^2 q_L$) yields the \textbf{exact unbuffered finite-torus bound} (no zero buffer required at $k_2 = 0$):
+\begin{equation}\label{eq:3-7}
+(s + \alpha_0)\, q_L \;\ge\; -\left\langle \mathbf{1}_{U^c}\!\left(\frac{\lambda_0}{2 E_g} + \sum_{n \in \{1,3,5\}} \lambda_n m_n\right)\right\rangle_L - \sum_{n \in \{0,2,4\}} \langle p_n m_n \rangle_L - \mathcal{C}_L,
+\end{equation}
+with central-square upper charge
+\begin{equation}\label{eq:3-8}
+\begin{aligned}
+\mathcal{C}_L \;=\;& \left\langle \mathbf{1}_{U \setminus \{\mathbf{0}\}} (\psi_0 - w)_+\, m_0 \right\rangle_L \\
+&+ \left\langle \mathbf{1}_U \left[ (-b_2)_+ m_2 + (-b_4)_+ m_4 + \int \sum_{a \in \mathcal{A}} \psi_a f_a(\omega)\, \mathrm{d}\mu_{\mathbf{k}}(\omega) \right]\right\rangle_L,
+\end{aligned}
+\end{equation}
+where $y_+ := \max(y, 0)$ and the second average includes $\mathbf{k} = \mathbf{0}$.
+
+To bound the central-square charge uniformly in $L$:
+\begin{itemize}
+\item \textbf{Joint time-kernel bound:} Take $T \ge 0$ bounding $\sum_{a \in \mathcal{A}} \psi_a(\mathbf{k}) / (\omega + a)$ for all $\omega \ge 0$ and $\mathbf{k} \in U$ (computed rigorously from the maximum of $0$ and the ratios of corresponding coefficients of $\sum_a \psi_a \prod_{d \ne a}(\omega + d)$ to $\prod_d(\omega + d)$ on $U$, using the positive-coefficient polynomial majorant $v_\ell + 5\ell^2 h^2(-v_\ell)_+$ per cosine amplitude $v_\ell$ and checking endpoints of intersecting knot segments).
+\item \textbf{Uniform odd-moment bounds:} Writing $c_j^{(S)}$ for single-component nearest and diagonal spin correlations, coupling a central spin to its four neighbors of either type gives $12 c_j^{(S)} \ge -3/2$. With $u = \cos k_1$, $v = \cos k_2$, the exact first double commutator gives
+\[
+m_1(\mathbf{k}) \;=\; -2 c_1^{(S)}(2 + u + v) - 4g c_2^{(S)}(1 - uv) \;\le\; \frac{3 + u + v - uv}{4} \;\le\; 1 \qquad (\forall\, g \in [0, 1/2]).
+\]
+Hence the time term costs at most $T$. For $n = 3, 5$, commutator counting gives $M_n = (n+1)![4(1+b)]^n / 4$ (each exchange is half a swap plus a scalar, so after $j$ steps at most $j + 1$ sites occur with incident weight at most $4(1+b)(j+1)$; the final spin commutator has at most $n + 1$ sites, and initial spin norm and odd prefactor each contribute $1/2$).
+\item \textbf{Square-shell limit:} Let $W$ bound $(\psi_0 - w)_+$ and $V_n$ bound $(-b_n)_+$ on $U$. Cauchy--Schwarz gives $m_2 \le \sqrt{M_3}$ and $m_4 \le \sqrt{M_3 M_5}$. On the punctured square $U \setminus \{\mathbf{0}\}$, $E_g(\mathbf{k}) \ge (1 - 2b)(1 - h^2)|\mathbf{k}|^2$, hence $m_0(\mathbf{k}) \le [2(1-2b)(1-h^2)]^{-1/2} |\mathbf{k}|^{-1}$. Because the grid shell at maximum integer coordinate $j$ contains $8j$ points of norm $\ge 2\pi j / L$, excising a tiny subsquare and taking the ordinary Riemann limit integrates the majorant via $\int_U |\mathbf{k}|^{-1}\, \mathrm{d}^2k = 8\pi h \operatorname{arcsinh}(1)$, giving
+\begin{equation}\label{eq:3-9}
+\limsup_{L\to\infty} \mathcal{C}_L \;\le\; \frac{2 W h \operatorname{arcsinh}(1)}{\pi \sqrt{2(1 - 2b)(1 - h^2)}} + h^2\!\left(T + V_2\sqrt{M_3} + V_4\sqrt{M_3 M_5}\right).
+\end{equation}
+\end{itemize}
+
+For $j = 0, 1, 2$, setting $J_r = \operatorname{ad}_{H_L(g)}^j(X_r^z)$, Fourier orthogonality converts each whole-zone average $\langle p_{2j} m_{2j} \rangle_L$ into a finite linear combination of $\omega(J_0^\dagger J_r)$. For odd $n$, locality of the nested commutator makes $m_n(\mathbf{k})$ a finite trigonometric polynomial vanishing at $(\pi, \pi)$ by $S_{\mathrm{tot}}^z$ conservation, permitting subtraction of $(-1)^{r_1+r_2}$ from each symmetrized cosine harmonic; the operator coefficients at order $n$ have degree at most $n$ in $g$, with no regularity in $g$ assumed for ground-state expectations. At fixed $g$, passing to a subsequence realizing $\liminf_{L\to\infty} q_L$ and a further subsequence along which the finitely many local Pauli expectations converge sends the piecewise-continuous exterior terms of~\eqref{eq:3-7} directly to their exact continuum integrals over $U^c$.
+
+\subsection{Hat-basis oversampled primal and $O(h^4)$ bicubic Bernstein outer certificate}\label{subsec:3-3}
+
+Closing the continuum gap without Marshall signs requires overcoming two technical discretization pitfalls:
+
+\begin{enumerate}
+\item \textbf{Transverse quadrature overfitting (solved by the hat-basis oversampled primal):} When a primal SDP enforces $\mathcal{H}(q_i) \succeq 0$ independently at $N = 44$ Gauss nodes, the dual multipliers $R(q_i)$ spike between nodes, causing the true continuum score evaluated at $180$ axes to drop by $-5.6 \times 10^{-4}$ to $-1.0 \times 10^{-3}$. Replacing the nodal primal by $K = 22$ transverse hat-averaged blocks
+\begin{equation}\label{eq:3-10}
+\mathcal{H}_j^{\mathrm{hat}} \;=\; \sum_{q=1}^{N} p_q \phi_j(\theta_q) \mathcal{H}(\theta_q) \;\succeq\; 0 \qquad (j = 1, \dots, K;\; N = 66 \text{ oversampled nodes}),
+\end{equation}
+automatically produces a dual profile $R(\theta) = \sum_{j=1}^K \phi_j(\theta) R_j \succeq 0$ that is continuous, piecewise-linear, and positive semidefinite for \textbf{all} $\theta \in [0, \pi]$, with no division by quadrature weights $p_q$. Empirically, switching from the $44$-node nodal primal to this $K = 22$, $N = 66$ hat-basis discretization reduced inter-node quadrature drift by over two orders of magnitude (from $-5.58 \times 10^{-4}$ to $1.07 \times 10^{-6}$ between $66$-axis and $180$-axis pointwise estimates in the $3$-rate pilot, and to $2.2 \times 10^{-7}$ between $180$-axis and $8$-point knot-split Gauss estimates in the $5$-rate profile; these are observational diagnostics rather than an asymptotic rate).
+
+\item \textbf{$O(h^4)$ bicubic Bernstein box certificate and separable geometric-remainder integrator:} Partition the outer triangle $0 \le u \le v \le 1$, $v \ge h$, using the knot set $\{0, h, 1\}$ together with all $22$ reflection knots and subdivide each resulting interval into $P = 8$ subintervals ($18{,}492$ rectangles; diagonal boxes with equal $u$- and $v$-intervals are integrated once and off-diagonal boxes twice by transpose symmetry). On each rectangle $[u_0, u_1] \times [v_0, v_1]$, the cleared degree-$(6 + |\mathcal{A}|)$ polynomial of~\eqref{eq:3-6} in $\omega \ge 0$ has a fixed part $F_{\mathrm{fix}}(u, v; \omega)$ that is smooth on the rectangle (piecewise linear in $R$ on one axis and cosine polynomials on both). Let $I_u, I_v$ denote univariate cubic Lagrange interpolation on the rational nodes $t \in \{0, 1/4, 3/4, 1\}$, converted to the nonnegative cubic Bernstein basis $B_i(s) = \binom{3}{i} s^i (1 - s)^{3-i}$ via the exact rational matrix
+\begin{equation}\label{eq:3-11}
+T \;=\; \frac{1}{9}\begin{pmatrix} 9 & 0 & 0 & 0 \\ -10 & 24 & -8 & 3 \\ 3 & -8 & 24 & -10 \\ 0 & 0 & 0 & 9 \end{pmatrix}.
+\end{equation}
+The interpolation operator $I_u$ has exact remainder constant $\max_{t \in [0,1]} |t(t-1/4)(t-3/4)(t-1)| / 4! = \frac{1}{1536}$ and exact Lebesgue constant $\Lambda_3 = \sup_{t \in [0,1]} \sum_{i=0}^3 |\ell_i(t)| = \frac{5}{3}$. By the tensor decomposition
+\begin{equation}\label{eq:3-12}
+I_u I_v F - F \;=\; I_u(I_v F - F) + (I_u F - F),
+\end{equation}
+\textbf{no mixed-derivative bound is needed} (giving $O(h^4)$ interpolation error in the box widths alone), yielding the uniform coefficientwise lower bound
+\begin{equation}\label{eq:3-13}
+\begin{aligned}
+F_{\mathrm{fix}}(u, v; \omega) &\;\ge\; (I_u I_v F_{\mathrm{fix}})(u, v; \omega) - \sum_{d} E_d\, \omega^d, \\
+E_d &\;=\; \min\!\left(e_{u,d} + \tfrac{5}{3} e_{v,d},\; \tfrac{5}{3} e_{u,d} + e_{v,d}\right),
+\end{aligned}
+\end{equation}
+where $e_{u,d} = \frac{(\Delta u)^4}{1536} \sup |\partial_u^4 F_{\mathrm{fix}, d}| = \frac{(\pi \Delta u)^4}{1536} \sup |\partial_{k_1}^4 F_{\mathrm{fix}, d}|$ and $e_{v,d} = \frac{(\Delta v)^4}{1536} \sup |\partial_v^4 F_{\mathrm{fix}, d}| = \frac{(\pi \Delta v)^4}{1536} \sup |\partial_{k_2}^4 F_{\mathrm{fix}, d}|$. Representing the outer price tuple $(\lambda_0, \lambda_1, \lambda_3, \lambda_5)$ directly in the tensor cubic Bernstein basis $B_i(s) B_j(t)$, nonnegativity of all $16$ control polynomials (with $\lambda_{0,ij} \ge 0$, $\lambda_{5,ij} \ge 0$) on $\omega \in [0, \infty)$---certified by exact integer de Casteljau subdivision on $t = \omega / (1 + \omega) \in [0, 1]$ after subtracting $E_d$---proves~\eqref{eq:3-6} \textbf{pointwise everywhere on $U^c$}.
+
+Each odd-moment integral against $\cos(\ell_1 \pi u)\cos(\ell_2 \pi v)$ factors into exact one-dimensional Arb complex-exponential moments $R_j$ computed by integration by parts. For the inverse-energy integral $\int \lambda_0(u, v) / (2 E_0(u, v))$, on any sub-box with $E_0 \in [a, b]$ and midpoint $c = (a+b)/2$ (bisecting until $b < 2a$, so $|c - E_0|/c < 1/3$), the exact geometric identity
+\begin{equation}\label{eq:3-14}
+\frac{1}{2 E_0} \;=\; \sum_{n=0}^{11} \frac{(c - E_0)^n}{2 c^{n+1}} + \frac{(c - E_0)^{12}}{2 c^{12} E_0}
+\end{equation}
+encloses the total weighted inverse-stiffness integral with $640$-bit Arb interval arithmetic to within $\pm 10^{-12}$ (giving the weighted integral $< I := 0.018905342$, using only univariate cosine moments and validated against the exact closed-form strip integral $\operatorname{arcsinh}(\cot(\pi a/2)/\sqrt{2})/(4\pi)$ down to $a = 2^{-17}$). Across all $18{,}492$ boxes ($295{,}872$ control polynomials) of our $5$-rate $22$-knot profile, total outer continuum enclosure overhead is only $\approx 1.4 \times 10^{-5}$, and binary conversion error is $< 5.479 \times 10^{-16}$.
+\end{enumerate}
+This proves Theorem~\ref{thm:2}. \qed
+
+\section{Local Marshall-sign stability and diagonal ferromagnetism (\texorpdfstring{Theorem~\ref{thm:3}}{Theorem 1.3})}\label{sec:4}
+
+Although Theorem~\ref{thm:4} uses \textbf{zero} Marshall sign constraints, understanding how local Marshall signs survive weak frustration is of independent mathematical interest and settles the question of whether local sign positivity collapses immediately at $g > 0$. Figure~\ref{fig:phase-map} maps the certified intervals of Theorems~\ref{thm:1}--\ref{thm:4} across the entire closed coupling domain $g \in [0, 1/2]$.
+
+\begin{figure}[t!]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize]
+  \def\xscale{29.2}
+  \def\xMax{14.6}
+
+  \draw[thick, -{Stealth[length=5pt]}] (0,0) -- (\xMax+0.55,0) node[anchor=west, font=\scriptsize\bfseries] {$g = J_2/J_1$};
+  \foreach \gval/\glab in {0/{$0$}, 0.1045/{$0.1045$}, 0.25/{$1/4$}, 0.3333/{$1/3$}, 0.50/{$1/2$}} {
+    \draw[thick] ({\gval*\xscale}, 0.10) -- ({\gval*\xscale}, -0.10);
+    \node[anchor=north, font=\scriptsize] at ({\gval*\xscale}, -0.14) {\glab};
+  }
+  \draw[dotted, black!45] ({0.1045*\xscale}, 0.10) -- ({0.1045*\xscale}, 5.45);
+  \draw[dotted, black!45] ({0.3333*\xscale}, 0.10) -- ({0.3333*\xscale}, 5.45);
+  \draw[dashed, black!60] (\xMax, 0.10) -- (\xMax, 5.45);
+
+  \fill[softBlue, draw=curveBlue, semithick] (0, 4.55) rectangle (\xMax, 5.25);
+  \fill[curveBlue] (0, 4.90) circle (2.2pt);
+  \fill[curveBlue] (\xMax, 4.90) circle (2.6pt);
+  \node[anchor=west, font=\scriptsize\bfseries, text=curveBlue] at (0.26, 4.90) {Thm.~\ref{thm:1}: Unique spin singlet \& strict bond-RP on \emph{closed} $[0,1/2]$ (incl.\ $g=1/2$)};
+
+  \fill[softBlue!65, draw=curveBlue!75, semithick] (0, 3.60) rectangle (\xMax-0.06, 4.30);
+  \fill[curveBlue!75] (0, 3.95) circle (2.2pt);
+  \draw[fill=white, draw=curveBlue!75, thick] (\xMax, 3.95) circle (2.4pt);
+  \node[anchor=west, font=\scriptsize, text=black!85] at (0.26, 3.95) {Thms.~\ref{thm:1}--\ref{thm:2}: Monotone IR bound $E_g \ge (1-2g)E_0$ \& spacetime Laplace bond-RP on $[0, 1/2)$};
+
+  \fill[amberBand!75, draw=amberDark, semithick] (0, 2.65) rectangle ({0.3333*\xscale}, 3.35);
+  \fill[amberDark] (0, 3.00) circle (2.0pt);
+  \fill[amberDark] ({0.3333*\xscale}, 3.00) circle (2.0pt);
+  \node[anchor=west, font=\scriptsize, text=black!85] at (0.26, 3.00) {Thm.~\ref{thm:3} (\S\ref{subsec:4-2}): Diagonal ferromagnetism $c_2^{(S)}(g) > 1/1500$};
+
+  \fill[amberBand, draw=amberDark, semithick] (0, 1.70) rectangle ({0.1045*\xscale}, 2.40);
+  \fill[amberDark] (0, 2.05) circle (2.0pt);
+  \fill[amberDark] ({0.1045*\xscale}, 2.05) circle (2.0pt);
+  \node[anchor=west, font=\scriptsize, text=black!85, fill=white, fill opacity=1, text opacity=1, inner sep=1.2pt] at ({0.1045*\xscale + 0.20}, 2.05) {Thm.~\ref{thm:3}(3) (\S\ref{subsec:4-2}): $c_2^{(S)} > 1/30$ on $[0, 0.1045]$; $\delta(g) \le 0.2981\,g$ on $[0, 0.10]$};
+
+  \fill[provedDark] (0, 0.55) rectangle (0.16, 1.40);
+  \draw[very thick, provedDark] (0.16, 0.975) -- (0.75, 0.975);
+  \node[anchor=west, font=\scriptsize\bfseries, text=provedDark, fill=softGreen, draw=provedDark, rounded corners=1.5pt, inner sep=3pt] at (0.75, 0.975) {Thm.~\ref{thm:4}: Certified N\'eel LRO on $[0, 1/20{,}000]$ (to $5.4\times 10^{-5}$, Fig.~\ref{fig:lro-curves}) \;\textbar\; Thm.~\ref{thm:3}(2): strict local signs};
+\end{tikzpicture}%
+}
+\caption{Certified parameter intervals across the closed bond reflection-positivity domain $g = J_2/J_1 \in [0, 1/2]$ for the 2D spin-$1/2$ $J_1$--$J_2$ square-lattice Heisenberg antiferromagnet. Closed endpoints are marked by filled circles and the open endpoint of the infrared bound at $g = 1/2$ (where $E_{1/2}(\mathbf{k})$ vanishes on the coordinate axes) by an open circle. Theorem~\ref{thm:1} closes finite-volume uniqueness and strict bond-RP at $g = 1/2$; Theorem~\ref{thm:3} certifies positive diagonal ferromagnetism across macroscopic windows up to $g = 1/3$; and Theorem~\ref{thm:4} establishes continuum N\'eel LRO near $g = 0$ with zero Marshall sign constraints (magnified in Figure~\ref{fig:lro-curves}).}
+\label{fig:phase-map}
+\end{figure}
+
+\subsection{Setting and marked-Dyson / connected-component estimates}\label{subsec:4-1}
+
+Work on an even square torus $\Lambda_L$ ($L \ge 4$) in the Marshall-gauged basis (obtained by a $\pi$ rotation about the $z$-axis on one sublattice). Define the entrywise-nonnegative generator
+\begin{equation}\label{eq:4-1}
+L = \frac{N}{2} I - H_{0,L} = \sum_{e} \ell_e, \quad \lambda = \lambda_{\max}(L), \quad \delta = \frac{\lambda - \omega(L)}{N} = \frac{\omega(H_{0,L}) - E_{\min}(H_{0,L})}{N},
+\end{equation}
+where each nearest-neighbor bond projector $\ell_e = |\psi_e^+\rangle\langle\psi_e^+|$ onto $(|\uparrow\downarrow\rangle + |\downarrow\uparrow\rangle)/\sqrt{2}$ has nonnegative entries and operator norm $1$. For any ground state $\omega_g$ of $H_L(g) = H_{0,L} + g V_L$, variational comparison to a $g = 0$ ground state gives the elementary uniform energy-defect bound
+\begin{equation}\label{eq:4-2}
+\delta(g) \;\le\; g\,\frac{\omega_0(V_L) - \omega_g(V_L)}{N} \;\le\; \frac{5}{4} g,
+\end{equation}
+since $-3N/4 \le V_L \le N/2$ (writing $2 V_L$ as a sum of central spins dotted with their four diagonal neighbors, each of total spin $\le 2$).
+
+Let $C$ be a connected core of $p \ge 2$ sites, and let $X$ be a real symmetric partial permutation on $C$ exchanging disjoint pairs of configurations of equal up-spin count, with $P = X^2$ the projection onto its active configurations. (Any nonempty balanced string $W$ of $S^+$ and $S^-$ operators at distinct sites in $C$, multiplied by its Marshall sign $(-1)^{\#(\text{flips on sublattice } B)}$, yields such an $X = W_{\mathrm{gauge}} + W_{\mathrm{gauge}}^\dagger$.) Suppose every active pair $(x, r)$ of $X$ is connected by a prescribed path of at most $d \ge 1$ nearest-neighbor exchanges inside $C$.
+
+\begin{theorem}[Marked-Dyson and single-pulse power-law bound]\label{thm:3a}
+Packing $n = \rho N$ copies of $C$ with disjoint closed neighborhoods so no bond meets two cores, there exists an explicit $C_1 > 0$ depending only on $(C, X)$ such that every state with excess energy density $\delta \in (0, 1]$ satisfies $\omega(\bar{X}) \ge -C_1 \delta^{1/d}$ (and $\omega(\bar{X}) \ge -C_1 \delta$ when $d = 1$).
+\end{theorem}
+
+\begin{proof}
+Compare $F \exp(\tau L)$ entrywise against $\exp(\tau L)$ for the positive pulse $F = \prod_{i=1}^n (I - a X_i)$ where $a X E_{\mathrm{core}} \le_{\mathrm{e}} E_{\mathrm{core}}$ ($E_{\mathrm{core}} = e^{\tau A_{\mathrm{core}}}$). In the boundary-crossing expansion of $F e^{\tau L}$, untouched cores satisfy $0 \le_{\mathrm{e}} (I - a X_i) E_{\mathrm{core}} \le_{\mathrm{e}} E_{\mathrm{core}}$, while touched cores are bounded by $|I - a X_i|_{\mathrm{e}} \le_{\mathrm{e}} I + a X_i$ and charged by marking one crossing event per touched core and resumming all unmarked intervals under $L$. Similarity to $F^{1/2} e^{\tau L} F^{1/2}$, operator monotonicity of $\log$, and $\log(1 - u) \ge -u - u^2$ ($|u| \le 1/2$) yield $\omega(\bar{X}) \ge -B \tau - a - \tau \delta / (\rho a)$; optimizing $\tau = \delta^{1/d}$, $a = c_p \tau^d$ gives $O(\delta^{1/d})$.
+\end{proof}
+
+\begin{theorem}[Fixed-packing connected-component sharpening]\label{thm:3b}
+Pack $n = \rho N$ copies of $C$ at set distances $> 8(p - 1)$ (fixed packing density $\rho \ge [4(9p-8)^2]^{-1}$ independent of $\delta$, for $L \ge 2(9p-8)$). For any integer $R \ge 1$, set $\tau = 1/256$, $b = (\tau/2)^d / [R(R+1)\cdots(R+d-1)]$, and $a = b/8$. Then in every state,
+\begin{equation}\label{eq:4-3}
+\omega(\bar{X}) \;\ge\; \frac{b}{4}\, \omega(\bar{P}) - \frac{16}{3}\cdot 16^{p-1} 4^{-R} - \frac{8\tau \delta}{\rho b}.
+\end{equation}
+Choosing $R = \max(1, \lceil \log_4(1/\delta) \rceil)$ yields the near-linear sign-loss bound $\omega(\bar{X}) \ge -C(p, d)\, \delta(1 + |\log \delta|)^d$ uniformly at fixed packing density.
+\end{theorem}
+
+\begin{proof}
+Wire each packed core with a fixed virtual spanning tree consisting of $p - 1$ actual nearest-neighbor lattice bonds inside $C$, and expand $e^{\tau L}$ into ordered bond-event words, grouping by the exact partition into connected components of (used bonds $\cup$ virtual trees). On each component $S$, split its exact factor $E_S = E_s + E_l$ into short words ($< R$ actual bond events) and long words ($\ge R$ events). With positive definite pulse $F_i = I + \frac{ab}{2} P_i - a X_i$, $G_i = I + \frac{ab}{2} P_i + a X_i$, $u = 1 + \frac{ab}{2}$, and $c = a / u$, for any row $x$ active on $m$ cores of $S$ let $S_j = \sum_{|J|=j} E_S[x^J, y]$ (with superscripts $s, l$ for short and long parts), so $(F_S E_S)[x, y] = u^m \sum_{j=0}^m (-c)^j S_j$. Prepending the prescribed core-internal exchange path of length $h \le d$ to each short word in $E_S[x^{J \cup \{i\}}, y]$ preserves the wired component and produces disjoint images for distinct $i \notin J$ (since their first bond labels lie in disjoint cores), proving $b(j+1) S_{j+1}^s \le S_j$ and $S_1 \ge b m S_0^s$ (receiving rows include all lengths). For the upper bound on $(F_S E_S)[x, y]$, each even short term $j \ge 2$ has $c^j S_j^s \le \frac{c}{jb} c^{j-1} S_{j-1} \le \frac{1}{8} c^{j-1} S_{j-1}$ (since $c/b \le a/b = 1/8$), leaving at least half of $-c S_1$ unspent; substituting $S_1 \ge b m S_0^s$ gives coefficient $u^m(1 - m c b / 2) \le u^m(1 - c b / 2)^m = 1$ on $S_0^s$ by Bernoulli's inequality (using $1 - c b / 2 = u^{-1}$), while all even long terms are bounded by $E_S + (G_S - I) E_l$. For the lower bound, absorbing each odd short term into its preceding even term via $c S_{j+1}^s \le \frac{c}{(j+1)b} S_j \le \frac{1}{8} S_j$ leaves only negative odd long terms, bounded in magnitude by $(G_S - I) E_l$. Hence $|F_S E_S|_{\mathrm{e}} \le_{\mathrm{e}} E_S + (G_S - I) E_l$.\footnote{Independently checked across $22{,}512$ multi-core regression cases in the companion verification archive.}
+
+Any multi-core component ($k \ge 2$ cores) has $s \ge 4(p-1)k$ actual bond events because the closed $4(p-1)$-neighborhoods of packed cores are disjoint and each core has a simple actual-edge path leaving it toward another core. Doubling all $s$ actual edges and $k(p-1)$ virtual tree edges (all of which are nearest-neighbor lattice bonds of degree $4$) gives a closed Euler walk from a prescribed vertex of the least-labeled root core of length $2(s + k(p-1))$ with at most $4^{2(s + k(p-1))} = 16^{s + k(p-1)}$ possibilities on $\Lambda_L$; since $k(p-1) \le (p-1) + s/4$ for all $k \ge 1$ and the geometric progression in $k$ has ratio at least $16$ in increasing order, summing over $k$ yields at most $2 \cdot 16^{p-1} \cdot 32^s$ multisets per root and $s$, while $\|G_S - I\| \le (1 + 2a)^k - 1 \le 2ak(1 + 2a)^{k-1} \le 2a \cdot 2^s$. Marking all $M$ actual events of selected components (the original word determines its unique wired partition, so unselected partitions carry no extra multiplicity), cancelling $M!$ against the simplex volume $\tau^M / M!$, and resumming unmarked intervals yields $\|F e^{\tau L}\| \le e^{\tau \lambda}(1 + a T)^n$ with $T = \sum_{s \ge R} 4 \cdot 16^{p-1} (64\tau)^s = \frac{16}{3} 16^{p-1} 4^{-R}$ at $\tau = 1/256$. Operator monotonicity of $\log$ and $\log F_i \ge -a X_i + \frac{ab}{4} P_i$ prove~\eqref{eq:4-3}.
+\end{proof}
+
+\begin{lemma}[Separated-component estimate]\label{lem:4-1}
+Pack $n = \rho N$ copies of $C$ at set distances $> 2R$ ($\rho \ge [4(p + 2R)^2]^{-1}$ for $L \ge 2(p + 2R)$). Set $\tau = 1/64$, $b = (\tau/2)^d / [R(R+1)\cdots(R+d-1)]$, $a = b/8$, and $T = 16^{p-1} (16\tau)^R = 16^{p-1} 4^{-R}$. Then in every state,
+\begin{equation}\label{eq:4-3b}
+\omega(\bar{X}) \;\ge\; \frac{b}{2}\,\omega(\bar{P}) - 2T - \frac{8\tau \delta}{\rho b}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Use the stronger diagonal coefficient in the positive definite pulse $F_i = I - a X_i + a b P_i$ and wire each core with a fixed spanning tree of $p - 1$ actual nearest-neighbor lattice bonds as in Theorem~\ref{thm:3b}. On a single-core component $E$, let $A = E[x, y]$ and $B = E[r, y]$ be partner active rows split into short ($< R$ actual events) and long ($\ge R$ events) parts. Prepending the prescribed path of $h \le d$ core-internal exchanges to each short word gives $B \ge b A_s$ and $A \ge b B_s$ (with receiving rows including all lengths). Since $a \le b$,
+\[
+-a B_l \;\le\; (1 + ab) A - a B \;\le\; A + ab A_l,
+\]
+so $|F_i E|_{\mathrm{e}} \le_{\mathrm{e}} E + a(X_i + b P_i) E_l$ entrywise; on any multi-core component use the coarser majorant $|F_i|_{\mathrm{e}} \le_{\mathrm{e}} I + a(X_i + b P_i)$ on each core. Expanding $F = \prod_i F_i$ in selected subsets of cores taking an error factor, every selected core admits $R$ actual bond events inside its closed $R$-neighborhood whose multiset together with its fixed tree is connected (in a lone core, grow successively along incident events; in a multi-core component, take the first $R$ actual edges along a simple path leaving the core toward another core). Because set distances exceed $2R$, the closed $R$-neighborhoods of distinct selected cores are disjoint. Doubling the $R$ edges and $p - 1$ nearest-neighbor tree edges yields a closed Euler walk of length $2(R + p - 1)$ starting at a prescribed core vertex, giving at most $4^{2(R+p-1)} = 16^{R + p - 1}$ multiset choices per selected core. Distinguishing the $Rk$ marked occurrences for $k$ selected cores, summing over all $(Rk)!$ time orders (cancelling the simplex volume $\tau^{Rk}/(Rk)!$), and resumming all unmarked intervals under the full generator $L$ bounds the marked sum by $T^k e^{\tau \lambda}$, while each left factor $a(X_i + b P_i)$ has operator norm at most $2a$. Summing over subsets gives $\|F e^{\tau L}\| \le e^{\tau \lambda}(1 + 2aT)^n \le e^{\tau \lambda + 2naT}$. Similarity to $F^{1/2} e^{\tau L} F^{1/2}$, congruence by $F^{-1/2}$, operator monotonicity of $\log$, and $\log F_i \ge -a X_i + \frac{ab}{2} P_i$ (using $\log(1 + u) \ge u - u^2$ for $|u| \le 1/2$ and $a^2(1 + b)^2 \le ab/2$ for $a = b/8$, $b \le 1/2$) yield $\tau L + \sum_i \log F_i \le (\tau \lambda + 2naT) I$; taking expectations and dividing by $na$ proves~\eqref{eq:4-3b}.
+\end{proof}
+
+\begin{theorem}[Strict local Marshall signs in spatial average without symmetry]\label{thm:3c}
+Fix any nonempty finite set $A$ of $q$ sites. There exist explicit constants $\delta_0(A) > 0$, $h(A) > 0$, and $L_0(A)$ such that for every state on $\Lambda_L$ ($L \ge L_0(A)$) with excess energy density $\delta \le \delta_0(A)$, the translation-averaged Marshall-gauged reduced density matrix $\sigma_A$ satisfies $\operatorname{Re}(\sigma_A)_{x,y} \ge h(A) > 0$ for \textbf{every} pair of configurations $(x, y)$ of equal up-spin count (including all diagonal entries), with no spin-rotation, translation, or eigenstate hypothesis.
+\end{theorem}
+
+\begin{proof}
+Embed $A$ inside a square core $C$ of side $w$ with $w(w-1) \ge 16q$ ($p = w^2$). An alternating product trial gives $\lambda/N \ge 1$, so for $\delta \le 1/2$ the translation-averaged state $\sigma$ satisfies $\sigma(\sum_{e \subset C} \ell_e) \ge w(w-1)/2$. On any configuration whose minority spin count in $C$ is $K$, at most $4K$ internal edges have opposite spins, so $\sigma(K) \ge w(w-1)/8 \ge 2q$, which forces $\Pr(K \ge q) \ge 2q/p$ and hence a configuration $u$ on $C$ with at least $q$ up and $q$ down spins and probability $p_u \ge M = (p \cdot 2^p)^{-1}$. Any pattern $x$ on $A$ extends to a configuration $v$ on $C$ in the same $S^z$ sector as $u$ within $d = 2q(w-1)$ nearest-neighbor swaps (pairing each mismatched site in $A$ with an opposite spin in $C$ along a lattice path of length at most $2(w-1)$). Apply Lemma~\ref{lem:4-1}~\eqref{eq:4-3b}: choose $R$ first so that $2T \le B_{\mathrm{err}}/2$ and then $\delta_0 \le 1/2$ so that $8\tau \delta_0 / (\rho b) \le B_{\mathrm{err}}/2$, where $B_{\mathrm{err}} := b^3 M / 256$ (so $2T + 8\tau \delta / (\rho b) \le B_{\mathrm{err}}$ for all $\delta \le \delta_0$). Then positivity of the $2\times 2$ density submatrix on $\{u, v\}$ gives $2\sqrt{p_u p_v} \ge \frac{b}{2} p_u - B_{\mathrm{err}} \ge \frac{b}{4} p_u$, so $p_v \ge b^2 M / 64$ for every pattern $x$ on $A$. Finally, for any two equal-up-spin patterns $x, y$ on $A$, pairing the at most $q/2$ mismatched up/down sites inside $A$ along lattice paths in $C$ of length $\ell \le 2(w-1)$ each (moving a spin along a path of length $\ell$ and restoring intermediate sites uses at most $2\ell - 1$ swaps) shows that each component of the operator $X = (|x\rangle\langle y| + |y\rangle\langle x|) \otimes I_{C \setminus A}$ on $C$ likewise has exchange length at most $(q/2)\cdot 4(w-1) = 2q(w-1) = d$. Applying~\eqref{eq:4-3b} to $X = (|x\rangle\langle y| + |y\rangle\langle x|) \otimes I_{C \setminus A}$---whose active projection satisfies $\omega(\bar{P}) = \sigma_A(x, x) + \sigma_A(y, y) \ge p_v \ge b^2 M / 64$---gives $2 \operatorname{Re}(\sigma_A)_{x,y} \ge \frac{b}{2} (b^2 M / 64) - B_{\mathrm{err}} = B_{\mathrm{err}} > 0$.
+
+Under $SU(2)$ invariance (e.g., finite-volume ground states of $H_L(g)$), two sharpenings apply without enlarging $C$ (whereas the qualitative theorem above requires no symmetry): (i) for any pair flip $X$ exchanging opposite spins at distance $d$ ($p = d + 1$), $SU(2)$ invariance gives $\langle S_i^z S_j^z \rangle = \frac{1}{3}\langle \mathbf{S}_i \cdot \mathbf{S}_j \rangle \le \frac{1}{12}$, hence $\omega(\bar{P}) = \Pr(\text{opposite spins}) = \frac{1}{2} - 2\langle S_i^z S_j^z \rangle \ge \frac{1}{3}$, so $\frac{b}{2}\omega(\bar{P}) \ge \frac{b}{6}$; setting $B_{\mathrm{pair}} = b/12$ in~\eqref{eq:4-3b} yields $\omega(\bar{X}) \ge b/12$ whenever $2T \le b/24$ and $8\tau \delta / (\rho b) \le b/24$; (ii) for general balanced flips on a connected $p$-site core, the central $S^z$ sector directly supplies $M = [(p+1)\binom{p}{\lfloor p/2 \rfloor}]^{-1}$ and $d \le p(p-1)/2$. Combining these $SU(2)$-invariant sharpenings with $\delta(g) \le 5g/4$~\eqref{eq:4-2} gives explicit certified intervals (recorded in the companion verification archive): strict positivity through $g^* = 10^{-18}$ for distance-$2$ pairs ($\omega(\bar{X}) \ge 10^{-8}$), $g^* = 10^{-70}$ for distance-$8$ pairs ($\omega(\bar{X}) \ge 10^{-33}$), and $g^* = 10^{-112}$ for all nonempty balanced flips on any connected $4$-site core ($\omega(\bar{X}) \ge 10^{-81}$).
+\end{proof}
+
+\subsection{Certified local diagonal ferromagnetism ($c_2^{(S)}(g) > 1/1500$ through $g = 1/3$ and $> 1/30$ through $g = 0.1045$)}\label{subsec:4-2}
+
+For any fixed $3 \times 3$ patch operator $K$ whose translation sum equals $H_{h'}$ (with $h' > g$), adding zero-translation-sum differences of four-spin products $(\mathbf{S}_a \cdot \mathbf{S}_b)(\mathbf{S}_c \cdot \mathbf{S}_d)$ preserves $\sum_{\text{translates}} K = H_{h'}$ identically. On the $126$-dimensional $S^z = 1/2$ sector of the $3 \times 3$ patch, exact integer fraction-free Schur elimination proves:
+\begin{itemize}
+\item At $h' = 73/128 + 2842/2^{20} \approx 0.57302$, $K' + 0.5318 I > 0$ (minimum integer lower pivot $5.69 \times 10^{16}$ at scale $2^{64}$); combined with the cold-verified $W = 12$, $\chi = 512$ strip-MPS trial optimized at $g = 0.10$ ($e(g) \le -0.6649709172 + 0.3965521250\, g$), the affine comparison $(h' - g)\cdot 6 c_2^{(S)}(g) \ge -0.5318 - U(g)$ proves
+\begin{equation}\label{eq:4-4}
+c_2^{(S)}(g) \;=\; \langle S_0^x S_{(1,1)}^x \rangle \;>\; \frac{1}{1500} \qquad \text{for all } 0 \le g \le \frac{1}{3}.
+\end{equation}
+\item Combining the sharper $W = 12$, $\chi = 3072$ strip-MPS ceiling $e(g) \le -0.6679209412 + 0.4061558609\, g$ (Section~\ref{subsec:5-1}) with the refined exact $9$-site integer Schur-complement diagonal anchor $K' + 0.531764\, I > 0$ at the same exact rational $h' = 73/128 + 2842/2^{20} = 300{,}429 / 524{,}288$ gives
+\begin{equation}\label{eq:4-5}
+c_2^{(S)}(g) \;>\; \frac{1}{30} \quad \big(6 c_2^{(S)}(g) > \tfrac{1}{5}\big) \qquad \text{for all } 0 \le g \le 0.1045
+\end{equation}
+(where the affine comparison $(h' - g)(6 c_2^{(S)} - 1/5)$ has exact positive endpoint margin $5{,}814{,}562{,}883 / 640{,}000{,}000{,}000{,}000$ at $g = 0.1045$, giving $6 c_2^{(S)} - 1/5 > 1.94 \times 10^{-5} > 0$), and $6 c_2^{(S)}(g) > 0.2019$ on $[0, 0.10]$, sharpening the thermodynamic unfrustrated energy defect bound~\eqref{eq:4-2} from $1.25 g$ to $\delta(g) \le (0.5 - 0.2019) g = 0.2981 g$ on $[0, 0.10]$.
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:3}. \qed
+
+\section{Cold-certified continuum proof of frustrated N\'eel LRO (\texorpdfstring{Theorem~\ref{thm:4}}{Theorem 1.4})}\label{sec:5}
+
+Our unconditional LRO proof combines four independently cold-verified ingredients, with \textbf{zero Marshall sign constraints} and self-contained integer-replayed strip-MPS energy ceilings (requiring no external uncertified energy inputs).
+
+\subsection{Self-contained certified strip-MPS energy ceilings ($W = 12$, $\chi = 3072$)}\label{subsec:5-1}
+
+We construct a finite variational matrix-product state of width $W = 12$, bond dimension $\chi = 3072$, and length $2P$ (aligned in two-column cells) with real polar seam gates acting on $2 \times 4$ seam rectangles, requiring no infinite-cylinder assumption, and tile maximal disjoint copies onto general even tori $\Lambda_L$ (where any untiled boundary fringes at fixed $P, W$ contribute relative energy cost $O((P + W)/L) \to 0$ as $L \to \infty$). Every nearest-neighbor and diagonal bond expectation (including all $18$ nearest and $20$ diagonal gate-crossing bonds) is evaluated by fresh exact integer replay from the raw archived variational tensors. Using either conservative ordinary averaging (with its own coarser drift allowance) or weighted boundary-transfer drift ($2.989 \times 10^{-13}$ per two-column cell across all $24$ site records) combined with independent global $SU(2)$ rotations of adjacent slabs (eliminating expected reset-crossing bond energy), we obtain two independently certified thermodynamic energy ceilings valid for \textbf{all $g \ge 0$} (within $0.23\%$ of the unfrustrated QMC benchmark $e_0 \approx -0.669437$~\cite{Sandvik1997}), recorded in Table~\ref{tab:ceilings}.
+
+\begin{table}[!ht]
+\centering
+\caption{Independently integer-replayed width-$12$, $\chi = 3072$ strip-MPS thermodynamic energy ceilings valid for all $g \ge 0$.}
+\label{tab:ceilings}
+\renewcommand{\arraystretch}{1.18}
+\footnotesize
+\begin{tabular}{@{}lrl@{}}
+\toprule
+\textbf{Construction} & \textbf{Period ($2$-col cells)} & \textbf{Exact upper ceiling $e(g) \le e_0 + e_1 g$} \\
+\midrule
+Conservative ordinary averaged drift & $110{,}112$ & $e(g) \le -0.6679122292 + 0.4061696555\, g$ \\
+Weighted drift with slab rotations & $899{,}701$ & $e(g) \le -0.6679209412 + 0.4061558609\, g$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exact integer kinematic cutting planes ($4 \times 4$ central sector)}\label{subsec:5-2}
+
+To tighten the local reduced-density-matrix (RDM) relaxation without Marshall signs, we lift dual-gradient-aligned combinations of $3 \times 4$, $2 \times 4$, and $3 \times 3$ moment functionals onto $4 \times 4$ patches, optimize $2$-spin, $4$-spin, and $6$-spin exchange corrections (including $110$ two-spin terms) whose bulk expectation vanishes under translation and $D_4$ square symmetry, and certify operator positivity for \textbf{all seven} retained scalar inequalities across all $12{,}870$ central-sector ($S^z = 0$) states of the $4 \times 4$ patch, decomposed into $8$ symmetry characters, by proving strict diagonal dominance after subtracting rounded integer Gram factors and charging every rounding error (with two independent implementations). In particular, the $3 \times 4$-averaged cut certifies the average over the four $3 \times 4$ placements inside the $4 \times 4$ patch ($-2.8100703$).
+
+All seven retained scalar inequalities are purely kinematic $SU(2)$-singlet / bond-RP inequalities: they contain \textbf{no Hamiltonian parameter $g$} and hold identically for all $0 \le g \le 1/2$. For the two cuts containing four-site corner terms on $(0,0),(0,2),(3,0),(3,2)$---combining Pauli expectations $u=\langle XXZZ\rangle$, $v=\langle XZXZ\rangle$, $w=\langle XZZX\rangle$ as $B_{\mathrm{c}} = (-4678539 u - 9592389 v + 5647383 w)/2^{38}$---these three missing terms are eliminated via reflection across $x = 3/2$ ($R(V) := \langle V\Theta(V)\rangle \ge 0$): letting $D$ be the left-pair Pauli dot ($\langle D\rangle = 3q$ where $q = \langle \sigma_{(0,0)}^x \sigma_{(0,2)}^x\rangle$), spin symmetry gives
+\[
+-2^{38} B_{\mathrm{c}} \;=\; \frac{1559513}{3} R(D) + 825980 R(XZ) + 3603448 R(XZ - ZX),
+\]
+and reflection positivity of $D - 3q I$ implies $R(D) \ge 9q^2$, so the tangent at $q = 1/5$ yields $B_{\mathrm{c}} \le (4678539/2^{38})(1/25 - 2q/5)$ cleanly inside the supported physical coordinates. Writing $c_1 = \langle \sigma_0^x \sigma_{(1,0)}^x \rangle = 4 \langle S_0^x S_{(1,0)}^x \rangle$ for the nearest-neighbor Pauli correlation and $F$ for the bulk expectation of the first three fitting layers of the $4 \times 4$ dual operator, our strongest $4 \times 4$ inequality ($11{,}339$ zero-sum exchange terms across $565$ matching classes, minimum integer reserve $8{,}386{,}431$ across all eight sectors) proves $F + \kappa(\frac{3}{2} c_1 - U) > 0.00116230$ with $\kappa = -12{,}138{,}437{,}917 / 2^{40}$ (where $U = -0.6678079990$ is merely a fixed rational constant folded into the scalar offset).
+
+\subsection{Direct integer-factored affine dual certification ($g \in [0, g_b]$, no solver-matrix input)}\label{subsec:5-3}
+
+Using the $5$-rate ($\{1/4, 1/2, 1, 2, 4\}$), $22$-knot / $66$-axis hat-basis profile ($66 \times 66$ exact integer Gram factors per knot in units of $2^{-42}$) and its $8$-piece bicubic Bernstein outer price table ($18{,}492$ boxes, $295{,}872$ control polynomials, cleared degree $11$), we extract two compact, purely integer-factored dual witnesses---a primary witness ($z_0$, plus $7$ exact $2^{-46}$ scalar cut weights and $1{,}692$ exact $2^{-52}$ patch prices) and a secondary witness ($z_1$, on the primitive/stationarity/energy rows alone). Once extracted, \textbf{the entire numerical SDP solver archive, all box rows, all $29$ discarded scalar cuts, and all $3{,}213$ auxiliary variables are discarded completely}: the verifier contracts the exact integer Gram squares $B B^\top / 2^{92}$ directly against the physical Pauli-word rows with \textbf{no solver-matrix input} and \textbf{no semidefinite repair error}, charging every remaining physical residual explicitly in $\ell_1$ norm.
+
+Independent cold verification assumes \textbf{zero} solver convergence, \textbf{zero} floating-point matrix integrity, and \textbf{zero} operator-table correctness:
+\begin{enumerate}
+\item \textbf{Literal Pauli-word audit:} Reconstructs all $40{,}658$ primitive rows ($M, P, R, D_6$), all $2{,}872$ affine stationarity equations, and their exact $g^1$ derivatives from scratch by literal real Pauli multiplication.
+\item \textbf{Literal spectral path and zero-slice audit:} Independently checks all $197$ polynomial spectral moment rows (degrees $0$ through $5$ in $g$, including all $14$ new odd harmonics appearing only at $g > 0$ and $22$ identically vanishing odd rows) across $10{,}413$ Pauli words against literal nested spin commutators at $g \in \{-2, -1, 0, 1, 2, 3\}$, and verifies exact agreement of all $5{,}083$ nonzero degree-$0$ entries against the $161$ zero-coupling rows (with zero constant terms on all $14$ added rows).
+\item \textbf{Exact outer box and integral replay:} Independently reconstructs and certifies all $295{,}872$ bicubic Bernstein control polynomials (degree $11$) by exact integer de Casteljau subdivision ($5{,}785{,}910$ positive leaves, maximum depth $25$), and re-integrates all $18{,}492$ boxes in $640$-bit Arb, certifying that the actual zero-coupling inverse-stiffness integral lies strictly below the fixed rational upper bound $I = 0.018905342$ (with binary conversion charge $< 5.479 \times 10^{-16}$).
+\item \textbf{Exact patch elimination and direct primary contraction:} On the $2 \times 4$, $3 \times 3$, and $2 \times 5$ rectangles ($70$-, $126$-, and $252$-dimensional central magnetic sectors), exact integer Schur complementation certifies positive operator lower bounds $54{,}169$, $36{,}753$, and $61{,}911$ in units of $2^{-54}$ (minimum reserves $> 1.29 \times 10^{30}$), while the $7$ retained scalar cuts enter with their exact rational multipliers and exact operator rows. Contracting $z_0$ and the patch/scalar nonnegative form $H(\mathbf{y}) \ge 0$ directly against the exact $g = 0$ integrated spectral coefficients $F_0$ yields the strict pre-center lower bound
+\begin{equation}\label{eq:5-1}
+B \;=\; -d(r_0) - I \;>\; 0.0001242716 \qquad (B \approx 0.00012427168900774494),
+\end{equation}
+where $d(r) := \sum_{W \ne I} |r_W| - r_I$ satisfies $r \cdot \mathbf{y} \ge -d(r)$ under pure unit Pauli bounds $|y_W| \le 1$.
+\item \textbf{Affine dual witness $z(g) = z_0 + g z_1 \in \mathcal{K}^*$ on $[0, g_b]$:} Because $\mathcal{K}^*$ is a convex cone and both $z_0, z_1 \in \mathcal{K}^*$ are certified by exact integer Gram squares $B B^\top / 2^{92}$ and nonnegative energy weights $\mu_0 < 1.615$ ($\mu_0 = 28404658337731 / 2^{44} \approx 1.614618$) and $\mu_1 < 4.962$ ($\mu_1 = 349152130700381 / 2^{46} \approx 4.961750$), the affine combination $z(g) = z_0 + g z_1 \in \mathcal{K}^*$ holds for \textbf{all $g \ge 0$}. Subtracting $z(g)^\top (A_0 + g A_1)\mathbf{y} + H(\mathbf{y}) \ge 0$ from the lower-bound polynomial coefficients $F_0, \dots, F_5$ gives
+\begin{equation}\label{eq:5-2}
+\begin{aligned}
+r_0 &\;=\; F_0 - A_0^\top z_0 - H, & r_1 &\;=\; F_1 - A_1^\top z_0 - A_0^\top z_1, \\
+r_2 &\;=\; F_2 - A_1^\top z_1, & r_j &\;=\; F_j \quad (j = 3, 4, 5).
+\end{aligned}
+\end{equation}
+Combining signed contributions on identical canonical Pauli words \textbf{before} taking $d(r_j)$ collapses the linear $g$-slope from $14.500649$ (at $z_1 = 0$) down to $2.1960771938$, yielding independently cold-verified Arb rate bounds (agreeing within their enclosures to all $18$ displayed digits across two separate implementations):
+\begin{equation}\label{eq:5-3}
+R_1 < 2.196078,\quad R_2 < 28.792174,\quad R_3 < 5.447308,\quad R_4 < 1.384304,\quad R_5 < 0.134373,
+\end{equation}
+together with uniform central-square charge $C < 3.027721 \times 10^{-6} < 3.028 \times 10^{-6}$ through $g \le 1/5000$ and exact normalization denominator
+\[
+s + \alpha_0 \;=\; \frac{19342841528579012869756483}{19342813113834066795298816} \;<\; 1.000002.
+\]
+For every $g \in [0, g_b]$ ($g_b \le 1/5000$),
+\begin{equation}\label{eq:5-4}
+\liminf_{L\to\infty} m_x^2(g; L) \;\ge\; \frac{1}{1.000002}\!\left[B - C - \frac{2 g_b}{1 - 2 g_b} I - \sum_{d=1}^5 R_d g_b^d - \Delta_{\mathrm{energy}}(g_b)\right],
+\end{equation}
+where $\Delta_{\mathrm{energy}}(g_b) = 0$ for the slab-rotated ceiling and $\Delta_{\mathrm{energy}}(g_b) = (\mu_0 + g_b \mu_1)(0.0000087120 + 0.0000137946\, g_b)$ for the conservative ordinary-averaged ceiling. Exact rational evaluation of~\eqref{eq:5-4} (with the physical contraction and endpoint replay completing in $27.7\,\mathrm{s}$, pure unit Pauli bounds $|y_W| \le 1$) certifies the continuum bounds collected in Table~\ref{tab:lro-bounds}.
+\end{enumerate}
+
+\begin{table}[!ht]
+\centering
+\caption{Cold-certified continuum lower bounds on $\liminf_{L\to\infty} m_x^2(g;L)$ and $m_{\mathrm{N\acute{e}el}}^2(g) = 3 m_x^2(g)$ from eq.~\eqref{eq:5-4} using pure unit Pauli bounds $|y_W| \le 1$ and zero Marshall signs.}
+\label{tab:lro-bounds}
+\renewcommand{\arraystretch}{1.18}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Certified interval $[0, g_b]$} & \textbf{Energy ceiling} & \textbf{$\liminf_{L\to\infty} m_x^2(g; L)$} & \textbf{$m_{\mathrm{N\acute{e}el}}^2(g) = 3 m_x^2(g)$} \\
+\midrule
+$[0,\, 1/50{,}000]$ ($2 \times 10^{-5}$) & Slab-rotated & $> 7.6554 \times 10^{-5}$ & $> 2.2966 \times 10^{-4}$ \\
+$[0,\, 1/50{,}000]$ ($2 \times 10^{-5}$) & Ordinary averaged & $> 6.2482 \times 10^{-5}$ & $> 1.8744 \times 10^{-4}$ \\
+$[0,\, 1/25{,}000]$ ($4 \times 10^{-5}$) & Slab-rotated & $> 3.1841 \times 10^{-5}$ & $> 9.5523 \times 10^{-5}$ \\
+$[0,\, 1/25{,}000]$ ($4 \times 10^{-5}$) & Ordinary averaged & $> 1.7769 \times 10^{-5}$ & $> 5.3307 \times 10^{-5}$ \\
+$[0,\, 47/1{,}000{,}000]$ ($4.7 \times 10^{-5}$) & Ordinary averaged & $> 2.1100 \times 10^{-6}$ & $> 6.3300 \times 10^{-6}$ \\
+$[0,\, 1/20{,}000]$ ($5 \times 10^{-5}$) & Slab-rotated & $> 9.4760 \times 10^{-6}$ & $> 2.8428 \times 10^{-5}$ \\
+$[0,\, 54/1{,}000{,}000]$ ($5.4 \times 10^{-5}$) & Slab-rotated & $> 5.2900 \times 10^{-7}$ & $> 1.5870 \times 10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}
+Every nonempty Pauli string $P$ in a translation- and $SU(2)$-invariant thermodynamic limit state also satisfies the elementary universal bound $|\omega(P)| \le 1/\sqrt{2}$---proved by translating $P$ by lexicographic $\max - \min$ to overlap at a single site $\{v\}$ and applying a proper cyclic $SO(3)$ spin-axis rotation so the two copies anticommute, $(P + Q)^2 = 2I$. Using this optional bound scales the non-identity Pauli terms of $d(r_1)$ by $1/\sqrt{2}$, lowering the linear residual coefficient from $R_1 < 2.196078$ in~\eqref{eq:5-3} to $R_1 < 1.598212$; all certified bounds in Table~\ref{tab:lro-bounds} do not use this strengthening and rely solely on $|y_W| \le 1$.
+\end{remark}
+
+This completes the proof of Theorem~\ref{thm:4}. \qed
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Verification architecture, reproducibility, and limitations}\label{subsec:6-1}
+
+Every quantitative claim in Theorems~\ref{thm:3} and~\ref{thm:4} is backed by self-contained exact-integer and $640$-bit Arb verification scripts together with the raw variational strip-MPS tensors in the companion archival supplement on Zenodo and GitHub (where full replay instructions and cryptographic checksums are documented). An independent single-core replay checks all $40{,}658$ primitive rows, $2{,}872$ stationarity equations, $197$ polynomial spectral moment maps, $295{,}872$ bicubic Bernstein control polynomials across $18{,}492$ outer boxes, and the rational endpoint bounds of Table~\ref{tab:lro-bounds} in $\sim 11$--$14\,\mathrm{min}$ (with the physical contraction and endpoints alone running in $\sim 28\,\mathrm{s}$), alongside independent verification modules for all seven $4 \times 4$ kinematic operator inequalities ($\sim 6\,\mathrm{min}$), the width-$12$ strip-MPS energy ceilings from the raw archived tensors, the $9$-site diagonal ferromagnetism anchors~\eqref{eq:4-4}--\eqref{eq:4-5}, and the Marshall-sign stability estimates of Section~\ref{subsec:4-1}. No floating-point solver convergence, no solver-matrix input, no heuristic quadrature, no Marshall sign assumption (in Theorem~\ref{thm:4}), and no external uncertified energy ceiling enters any certified bound.
+
+\medskip\noindent\textbf{Scope and limitations.}
+\begin{itemize}
+\item The certified frustrated interval $[0, g^*]$ is a rigorous existence lower bound well inside the physical N\'eel phase (numerically believed to extend to $g \approx 0.45$); it makes no claim about the location of the N\'eel--spin-liquid/VBS transition.
+\item Theorem~\ref{thm:1}'s finite-volume uniqueness covers the entire closed interval $0 \le g \le 1/2$, whereas the infrared bound $1/E_g(\mathbf{k})$ requires $0 \le g < 1/2$ because $E_{1/2}(\mathbf{k})$ vanishes along the coordinate axes $k_1 = 0$ and $k_2 = 0$.
+\item Theorem~\ref{thm:3}'s strict local Marshall-sign thresholds depend on the finite observable list and shrink rapidly with support size; they do not assert global Marshall signs for the full ground-state wavefunction or uniform positivity across arbitrarily long distances.
+\end{itemize}
+
+\subsection{Open questions and conjectures}\label{subsec:6-2}
+
+\begin{openquestion}[Macroscopic Frustrated N\'eel Window up to $g \sim 0.1$--$0.3$]\label{oq:6-1}
+Can multi-interval tiling of spacetime Laplace bond-RP certificates with $g$-optimized strip-MPS energy ceilings and higher-order ($4 \times 4$ / $4 \times 5$) kinematic cuts rigorously extend certified ground-state N\'eel long-range order of the 2D spin-$1/2$ $J_1$--$J_2$ Heisenberg model to macroscopic frustration $g \ge 0.1$?
+\end{openquestion}
+Reaching $g \sim 0.1$--$0.3$ would bridge the gap between existence proofs near $g = 0$ and the strongly frustrated regime approaching the putative nonmagnetic phase near $g \approx 0.45$.
+
+\begin{openquestion}[Support-Size Growth of Optimal Linear Local Marshall-Sign Constants]\label{oq:6-2}
+Because Theorem~\ref{thm:3c} already yields a linear bound $\omega(\bar{X}) \ge -\delta / \delta_0(A)$ for every fixed finite support $A$ (with $\delta_0(A)$ decaying rapidly in the core size $p$ and exchange distance $d$), how slowly can the optimal linear constant $C_{\mathrm{lin}}(p, d)$ in $\omega(\bar{X}) \ge -C_{\mathrm{lin}}(p, d)\, \delta$ grow with $(p, d)$---in particular, does $C_{\mathrm{lin}}(p, d)$ admit a polynomial rather than super-exponential upper bound across all low-energy states of $H_{0,L}$?
+\end{openquestion}
+Determining the sharpest dependence of $C_{\mathrm{lin}}(p, d)$ on support size would quantify how far local Perron--Frobenius positivity persists across mesoscopic scales in frustrated quantum magnets.
+
+\begin{conjecture}[Direct Point-by-Point Frustrated Bootstrap Tiling Beyond Perturbative Slope Bounds]\label{conj:6-3}
+We conjecture that combining our $5$-rate transverse hat-basis Laplace bond-RP discretization, $O(h^4)$ bicubic Bernstein outer certification, and $g$-anchored affine dual witnesses $z(g) = z_0(g_0) + (g - g_0) z_1(g_0)$ tiled over overlapping subintervals $[g_k, g_{k+1}] \subset [0, 1/2)$ with $g$-specific width-$12$ strip-MPS ceilings suffices to certify $m_x^2(g) > 0$ across a macroscopic subinterval $[0, g_{\mathrm{macro}}]$ with $g_{\mathrm{macro}} \ge 10^{-2}$ without introducing any Marshall sign constraint.
+\end{conjecture}
+Testing this conjecture directly scales our Marshall-free continuum bootstrap architecture from weak-coupling existence into the intermediate frustration regime.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}
+
+\bibitem{Chadha2026}
+N.~Chadha, T.~Wang, P.~A.~Nosov, M.~G.~Scheer, and E.~Khalaf,
+\emph{Establishing N\'eel order in the square-lattice antiferromagnetic Heisenberg model: a bootstrap proof},
+preprint, arXiv:2611.03241 (2026).
+
+\bibitem{DLS1978}
+F.~J.~Dyson, E.~H.~Lieb, and B.~Simon,
+\emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions},
+J.\ Stat.\ Phys.\ \textbf{18} (1978), 335--383.
+
+\bibitem{IndergandSigrist2007}
+M.~Indergand and M.~Sigrist,
+\emph{Existence of long-range magnetic order in the ground state of two-dimensional spin-$1/2$ Heisenberg antiferromagnets},
+Prog.\ Theor.\ Phys.\ \textbf{117} (2007), 1--15.
+
+\bibitem{KLS1988_Heis}
+T.~Kennedy, E.~H.~Lieb, and B.~S.~Shastry,
+\emph{Existence of N\'eel order in some spin-$1/2$ Heisenberg antiferromagnets},
+J.\ Stat.\ Phys.\ \textbf{53} (1988), 1019--1030.
+
+\bibitem{KLS1988_XY}
+T.~Kennedy, E.~H.~Lieb, and B.~S.~Shastry,
+\emph{The XY model has long-range order for all spins and all dimensions greater than one},
+Phys.\ Rev.\ Lett.\ \textbf{61} (1988), 2582--2584.
+
+\bibitem{KishiKubo1989}
+T.~Kishi and K.~Kubo,
+\emph{Existence of long range order in the frustrated Heisenberg model},
+J.\ Phys.\ Soc.\ Jpn.\ \textbf{58} (1989), 2547--2552.
+
+\bibitem{KishiKubo1990}
+T.~Kishi and K.~Kubo,
+\emph{Existence of long-range order in the frustrated Heisenberg model},
+J.\ Magn.\ Magn.\ Mater.\ \textbf{90--91} (1990), 195--196.
+
+\bibitem{KishiKubo1991}
+T.~Kishi and K.~Kubo,
+\emph{Variational estimation of the ground-state energy of the frustrated Heisenberg model},
+Phys.\ Rev.\ B \textbf{43} (1991), 10844--10852.
+
+\bibitem{KuboKishi1988}
+K.~Kubo and T.~Kishi,
+\emph{Existence of long-range order in the XXZ model},
+Phys.\ Rev.\ Lett.\ \textbf{61} (1988), 2585--2587.
+
+\bibitem{KuboOhwi1996}
+K.~Kubo and K.~Ohwi,
+\emph{Existence of LRO in the frustrated XXZ model on the square lattice},
+J.\ Phys.\ Soc.\ Jpn.\ \textbf{65} (1996), 732--735.
+
+\bibitem{Lees2014}
+B.~Lees,
+\emph{Long-range order for the spin-$1$ Heisenberg model with a small antiferromagnetic interaction},
+J.\ Math.\ Phys.\ \textbf{55} (2014), 093303.
+
+\bibitem{LiebMattis1962}
+E.~H.~Lieb and D.~C.~Mattis,
+\emph{Ordering energy levels of interacting spin systems},
+J.\ Math.\ Phys.\ \textbf{3} (1962), 749--751.
+
+\bibitem{LiebSchupp1999}
+E.~H.~Lieb and P.~Schupp,
+\emph{Ground state properties of a fully frustrated quantum spin system},
+Phys.\ Rev.\ Lett.\ \textbf{83} (1999), 5362--5365; see also \emph{Singlets and reflection symmetric spin systems}, Physica A \textbf{279} (2000), 378--385.
+
+\bibitem{Marshall1955}
+W.~Marshall,
+\emph{Antiferromagnetism},
+Proc.\ R.\ Soc.\ Lond.\ A \textbf{232} (1955), 48--68.
+
+\bibitem{NevesPerez1986}
+E.~J.~Neves and J.~F.~Perez,
+\emph{Long range order in the ground state of two-dimensional antiferromagnets},
+Phys.\ Lett.\ A \textbf{114} (1986), 331--333.
+
+\bibitem{SaikaNishimori1992}
+Y.~Saika and H.~Nishimori,
+\emph{Long-range order in the frustrated XXZ model},
+J.\ Phys.\ Soc.\ Jpn.\ \textbf{61} (1992), 3086--3095.
+
+\bibitem{Sandvik1997}
+A.~W.~Sandvik,
+\emph{Finite-size scaling of the ground-state parameters of the two-dimensional Heisenberg model},
+Phys.\ Rev.\ B \textbf{56} (1997), 11678--11690.
+
+\bibitem{Tanaka2016}
+K.~Tanaka,
+\emph{Extension of Lieb--Schupp theorem to Heisenberg models with higher-order interactions},
+Phys.\ Rev.\ B \textbf{94} (2016), 144401.
+
+\end{thebibliography}
+
+\end{document}
