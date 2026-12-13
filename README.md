@@ -2,6 +2,8 @@
 
 **Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
 **Version:** `v1.05` (December 13, 2026)  
+**Zenodo (all versions, incl. `tensors.tar`):** [https://doi.org/10.5281/zenodo.25166407](https://doi.org/10.5281/zenodo.25166407)  
+**Hexagon:** [https://hexagonmath.org/2612.01807](https://hexagonmath.org/2612.01807)  
 **Rights:** All rights reserved.
 
 ## Overview
@@ -17,7 +19,7 @@ This repository accompanies the preprint *Néel Long-Range Order and Uniqueness 
 
 ## Mandatory Two-File Archival Verification Supplement
 
-All computer-assisted certificates in Theorems 1.3 and 1.4 are archived across two companion files deposited together on Zenodo (with `j1j2-neel-lro-replay-v1.tar.gz` mirrored in this repository and `tensors.tar` hosted in the companion Zenodo deposit due to its 623 MB size):
+All computer-assisted certificates in Theorems 1.3 and 1.4 are archived across two companion files deposited together on Zenodo at [https://doi.org/10.5281/zenodo.25166407](https://doi.org/10.5281/zenodo.25166407) (with `j1j2-neel-lro-replay-v1.tar.gz` mirrored in this repository and `tensors.tar` hosted in that Zenodo deposit due to its 623 MB size):
 
 | Archive file | Size (bytes) | SHA-256 digest | Contents |
 |---|---:|---|---|
