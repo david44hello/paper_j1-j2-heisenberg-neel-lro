@@ -1,0 +1,102 @@
+version: v0.4
+project:
+  name: Ground-state simplicity and strict bond reflection positivity on the spin-half cylinder
+  description: >-
+    Lean proves uniqueness of the ground state and strict positivity of
+    the unnormalized reflected trace in the coefficient-matrix representation
+    of the frustrated spin-half model, including the singular coupling
+    g = 1/2. Pauli normalization gives four times the physical Hamiltonian
+    after the time-reversed basis identification. For half-width w at least
+    two and even circumference L at least four, the proof constructs Pauli
+    matrices and a real factor of the two boundary Gram blocks. It derives
+    irreducibility and a positive definite minimizer for every such
+    realization and all g in [0,1/2]. Taking w = L/2 gives the square
+    torus representation in section 2.3.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, cond-mat.stat-mech]
+  msc2020: [81Q10, 81Q35, 82B20]
+sources:
+- title: "Néel Long-Range Order and Uniqueness in the Frustrated 2D Spin-1/2 J1–J2 Heisenberg Antiferromagnet"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25166407
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25166407
+  relationship: adapts
+  note: >-
+    Version 1.05, Theorem 1.1(3), section 2.3 and equations (2.7)–(2.9).
+    The proof treats the coefficient matrices directly, including rectangular
+    cylinders, and separates spins by squaring the row weights.
+- title: Ground state properties of a fully frustrated quantum spin system
+  authors: [Elliott H. Lieb, Peter Schupp]
+  id: 10.1103/PhysRevLett.83.5362
+  type: paper
+  location: https://doi.org/10.1103/PhysRevLett.83.5362
+  relationship: background
+  note: >-
+    Source of the coefficient-matrix variational method cited in section 2.3.
+    The absolute-value inequality used here is proved in the supporting library.
+status:
+  completeness: partial
+  scope: >-
+    PauliGround.cylinder_ground_simplicity is the sole comparison. It
+    establishes existence of the representations and the ground-state
+    conclusions directly from finite geometry and the coupling interval.
+    RegistryChallenge contains one deliberate comparison placeholder.
+    RegistrySolution and the supporting library have no open proofs or
+    custom axioms. The 31 supporting declarations are outside the comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction, OpenAI Codex developed the cylinder
+      theorem, its proof and the comparison package. Google Gemini developed
+      the supporting library. Separate OpenAI Codex and Google Gemini sessions
+      checked the statement and proof scope independently of the authoring
+      sessions. No human proof review is claimed.
+fidelity:
+  divergences: >-
+    Lean starts in the reflected coefficient-matrix representation. The
+    paper identifies this basis with the physical tensor product and gives
+    the spin-singlet interpretation. Strict positivity is for the trace
+    with an unnormalized positive definite ground matrix. The proof
+    uses linear combinations and conjugation by Pauli matrices to extract
+    neighboring fields. Commutators square the weights and avoid inversion
+    of the crossing matrix. The comparison excludes Gaussian domination,
+    the infrared bound, continuum long-range order and numerical replay.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  - Google Gemini
+  notes: >-
+    Independent sessions checked the two boundary blocks, the Pauli
+    construction, extraction and irreducibility, the variational equality
+    cases and the scope of the reflected trace statement.
+alignment:
+  namespace: PauliGround
+  statements:
+  - source: >-
+      For any integer width w at least two, even circumference L at least
+      four and real 0 ≤ g ≤ 1/2, set d = 2^(w L). On the half-cylinder
+      with periodic second coordinate, Pauli triples exist in complex
+      dimension d. A finite real Gram factor b exists for the kernel
+      with diagonal one and nearest transverse entries g on each of
+      the two end columns and zero elsewhere. For every such Pauli
+      family and every such factor, H is the half-system Pauli exchange
+      sum with nearest weights one and diagonal weights g. The B_i are
+      the weighted sums for each row of b and each spin axis. H and all
+      B_i act irreducibly. The map T(C) = H C + C H minus the sum of
+      B_i C B_i has a real eigenvalue e with a positive definite eigenmatrix P.
+      For all complex matrices C, the real part of Tr(C* T(C)) is at least
+      e times Tr(C* C), with equality exactly on the complex span of P.
+      Every eigenmatrix for e belongs to this span. For every nonzero
+      complex matrix X, Tr(P X P X*) is real and strictly positive.
+    lean: PauliGround.cylinder_ground_simplicity
+    module: RegistryChallenge
+    status: proved

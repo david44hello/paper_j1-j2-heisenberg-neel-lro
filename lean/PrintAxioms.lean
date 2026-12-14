@@ -1,0 +1,39 @@
+/- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE. -/
+module
+import J1J2NeelLRO.Paper.Statements
+import RegistrySolution
+
+#check @PauliGround.cylinder_ground_simplicity
+#print axioms PauliGround.cylinder_ground_simplicity
+
+#print axioms J1J2NeelLRO.dispersion_factorization_and_envelope
+#print axioms J1J2NeelLRO.crossing_kernel_psd_and_singular_boundary
+#print axioms J1J2NeelLRO.singular_boundary_commutator_generation
+#print axioms J1J2NeelLRO.duhamel_zero_temp_limit_degeneracy_safe
+#print axioms J1J2NeelLRO.lieb_schupp_abs_variational_and_kernel_invariance
+#print axioms J1J2NeelLRO.ground_uniqueness_and_strict_bond_rp
+#print axioms J1J2NeelLRO.laplace_projected_time_kernel
+#print axioms J1J2NeelLRO.unbuffered_finite_torus_lower_bound
+#print axioms J1J2NeelLRO.uniform_first_moment_and_spectral_cs
+#print axioms J1J2NeelLRO.hat_basis_primal_dual_psd
+#print axioms J1J2NeelLRO.bicubic_bernstein_constants_and_tensor_error
+#print axioms J1J2NeelLRO.geometric_remainder_inverse_stiffness
+#print axioms J1J2NeelLRO.energy_defect_variational_bound
+#print axioms J1J2NeelLRO.connected_component_alternating_bound
+#print axioms J1J2NeelLRO.near_linear_sign_loss_rate
+#print axioms J1J2NeelLRO.separated_component_pulse_inequality
+#print axioms J1J2NeelLRO.strict_local_marshall_from_separated_bound
+#print axioms J1J2NeelLRO.certified_diagonal_ferromagnetism_windows
+#print axioms J1J2NeelLRO.four_site_corner_rp_elimination
+#print axioms J1J2NeelLRO.affine_dual_witness_residual_and_unit_pauli
+#print axioms J1J2NeelLRO.monotone_ir_integral_shift_and_master_eq_5_4
+#print axioms J1J2NeelLRO.table_5_2_certified_lro_endpoints
+#print axioms J1J2NeelLRO.anticommuting_pauli_universal_bound
+#print axioms J1J2NeelLRO.nv_bond_rp_system_input
+#print axioms J1J2NeelLRO.nv_bootstrap_continuum_input
+#print axioms J1J2NeelLRO.nv_marshall_stability_input
+#print axioms J1J2NeelLRO.nv_certified_lro_input
+#print axioms J1J2NeelLRO.thm_1_bond_rp_ir_and_closed_interval_uniqueness
+#print axioms J1J2NeelLRO.thm_2_spacetime_laplace_bootstrap_and_bicubic_cert
+#print axioms J1J2NeelLRO.thm_3_local_marshall_stability_and_diagonal_ferromagnetism
+#print axioms J1J2NeelLRO.thm_4_cold_certified_frustrated_neel_lro
