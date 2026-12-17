@@ -1,21 +1,35 @@
 # Néel Long-Range Order and Uniqueness in the Frustrated 2D Spin-1/2 J1–J2 Heisenberg Antiferromagnet
 
 **Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v1.05` (December 13, 2026)  
+**Version:** `v2` (December 17, 2026; first version December 13, 2026)  
 **Zenodo (all versions, incl. `tensors.tar`):** [https://doi.org/10.5281/zenodo.25166407](https://doi.org/10.5281/zenodo.25166407)  
 **Hexagon:** [https://hexagonmath.org/2612.01807](https://hexagonmath.org/2612.01807)  
-**Rights:** All rights reserved.
+**Lean source:** [tree/v2.01/lean](https://github.com/david44hello/paper_j1-j2-heisenberg-neel-lro/tree/v2.01/lean)  
+**Rights:** Manuscript and replay archives: all rights reserved. Lean code at tag `v2.01`: Apache License 2.0.
 
 ## Overview
 
-This repository accompanies the preprint *Néel Long-Range Order and Uniqueness in the Frustrated 2D Spin-1/2 J1–J2 Heisenberg Antiferromagnet*, which proves unconditional zero-temperature Néel long-range order in the single-layer two-dimensional spin-1/2 isotropic J1–J2 square-lattice Heisenberg antiferromagnet across an explicit continuous frustrated interval `g = J2/J1 in [0, 1/20,000]` (`lim inf m_Neel^2(g) > 2.842 x 10^-5`, remaining strictly positive through `54/1,000,000`) using zero Marshall sign constraints and self-contained integer-replayed strip-MPS energy ceilings, alongside closed-interval finite-torus ground-state uniqueness and strict bond reflection positivity across `0 <= g <= 1/2` (including the singular endpoint `g = 1/2`), a Marshall-free spacetime Laplace bond-RP bootstrap with `O(h^4)` bicubic Bernstein outer certification, and local Marshall-sign stability plus certified local diagonal ferromagnetism up to `g = 1/3`.
+This repository accompanies the preprint *Néel Long-Range Order and Uniqueness in the Frustrated 2D Spin-1/2 J1–J2 Heisenberg Antiferromagnet*, which proves unconditional zero-temperature Néel long-range order in the single-layer two-dimensional spin-1/2 isotropic J1–J2 square-lattice Heisenberg antiferromagnet across an explicit continuous frustrated interval `g = J2/J1 in [0, 1/20,000]` (`lim inf m_Neel^2(g) > 2.842 x 10^-5`, remaining strictly positive through `54/1,000,000`) using zero Marshall sign constraints and self-contained integer-replayed strip-MPS energy ceilings, alongside closed-interval finite-torus ground-state uniqueness and strict bond reflection positivity across `0 <= g <= 1/2` (including the singular endpoint `g = 1/2`), a Marshall-free spacetime Laplace bond-RP bootstrap with `O(h^4)` bicubic Bernstein outer certification, and local Marshall-sign stability plus certified local diagonal ferromagnetism up to `g = 1/3`. Several steps of the proofs are verified in Lean.
+
+## What Changed in Version 2
+
+- The abstract and a page-1 footnote now state what is verified in Lean.
+- Two printed numbers are corrected: the bound after (4.6) is now `> 1.939 x 10^-5`, and the minimum integer reserve in Section 5.2 is now `8,386,435`, as in the archived replay log. No theorem changed.
+- The replay and tensor archives are the same files as in version 1.
+
+## Lean Verification
+
+The compared theorem, `PauliGround.cylinder_ground_simplicity`, is the coefficient-matrix form of Theorem 1.1(3): for `0 <= g <= 1/2`, including the endpoint, the ground state is unique and the reflected trace is strictly positive. It was checked with `lake comparator` using `nanoda` 0.4.32. The identification with the physical spin system and the singlet property are proved only in the paper.
+
+The package also has 31 supporting declarations outside that comparison, covering algebraic and arithmetic steps under explicit hypotheses. The many-body estimates, the infinite-volume limit, the numerical certificates, and Néel order itself are not formalized. See the [guide](https://github.com/david44hello/paper_j1-j2-heisenberg-neel-lro/blob/v2.01/lean/WHAT_TO_READ.md) and [how to verify](https://github.com/david44hello/paper_j1-j2-heisenberg-neel-lro/blob/v2.01/lean/README.md).
 
 ## Repository Contents
 
-- `paper_S008_v1.05_b1349e3f.pdf` — Frozen `v1.05` manuscript PDF (20 pages).
-- `paper_S008_v1.05.tex` — Standalone LaTeX source corresponding to the frozen PDF.
+- `j1_j2_heisenberg_neel_lro_v2.pdf` — Version 2 manuscript PDF (20 pages; MD5 `60609bacced31dde7df052366f4a8c4a`).
+- `j1_j2_heisenberg_neel_lro_v2.tex` — Standalone public LaTeX source corresponding to the PDF (MD5 `8ea3f650f80a7f4377fd8985c8b823e7`).
 - `j1j2-neel-lro-replay-v1.tar.gz` — Self-contained verification scripts, integer-factored dual certificates, operator cuts, and `SHA256SUMS.tensors` (`13,075,672` bytes, 97 files).
-- `SHA256SUMS.txt` — Cryptographic SHA-256 manifest for the manuscript PDF and both mandatory verification archives.
+- `SHA256SUMS.txt` — Cryptographic SHA-256 manifest for the manuscript PDF and both mandatory verification archives (`j1j2-neel-lro-replay-v1.tar.gz` and Zenodo-hosted `tensors.tar`).
+- `CITATION.cff` and `SHA256SUMS` — Citation metadata and full repository SHA-256 manifest.
 
 ## Mandatory Two-File Archival Verification Supplement
 
@@ -66,4 +80,4 @@ Run the independent verification modules (see `replay/README.md` for C++17 share
 
 ## License
 
-All rights reserved.
+Manuscript and replay archives: Copyright © Dave Goel 2026–now. All rights reserved. Lean code at tag `v2.01`: Apache License, Version 2.0.
