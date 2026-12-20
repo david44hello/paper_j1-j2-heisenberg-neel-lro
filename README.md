@@ -81,3 +81,15 @@ Run the independent verification modules (see `replay/README.md` for C++17 share
 ## License
 
 Manuscript and replay archives: Copyright © Dave Goel 2026–now. All rights reserved. Lean code at tag `v2.01`: Apache License, Version 2.0.
+
+<!-- TIMESTAMP_PROOFS_START -->
+## Cryptographic Timestamp Proofs
+
+Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic timestamp proofs for each public release:
+
+- **`v3`** — [`timestamps/v3/TIMESTAMP_PROOF.md`](timestamps/v3/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v3/SHA256SUMS.txt`](timestamps/v3/SHA256SUMS.txt) (27 files: PDF, source archive, lean/) | RFC 3161 (DigiCert): `2026-12-20 13:34:18 UTC` (verified) | Bitcoin (OpenTimestamps): Pending Bitcoin confirmation (submitted `2026-12-20 13:34 UTC`)
+
+Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
+
+*Verify independently:* drag any `.ots` file together with its certified file onto [opentimestamps.org](https://opentimestamps.org), or verify any `.tsr` file with `openssl ts -verify`.
+<!-- TIMESTAMP_PROOFS_END -->
