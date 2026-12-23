@@ -1,0 +1,8 @@
+BUDGET 0 reset 1.8484225625788417e-07 mean 1.8484264387292676e-07 local 9.913018210598699e-07
+BUDGET 1 reset -2.248916788845099e-07 mean 1.904439361115003e-07 local 1.4726406496504127e-06
+PASS average and rotation from strip receipts
+ANCHOR -2659/5000 minimum pivot 56916651746011635
+ANCHOR -132941/250000 minimum pivot 1953894800388647
+PASS through 1/3 six times diagonal correlation above 1/250 margin 863769509/30720000000000
+PASS through 209/2000 six times diagonal correlation above 1/5 margin 5814562883/640000000000000
+PASS through 1/10 six times diagonal correlation above 2019/10000 margin 15582506181/409600000000000
