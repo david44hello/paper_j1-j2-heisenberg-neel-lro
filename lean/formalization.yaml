@@ -1,0 +1,349 @@
+version: v0.4
+project:
+  name: >-
+    Néel order for small frustration in the 2D spin-1/2 J1-J2 Heisenberg antiferromagnet, given two
+    computer checks, and its unique ground state
+  description: >-
+    Twenty compared theorems on the spin-1/2 Hamiltonian H_L(g), the sum of S_i.S_j over the nearest
+    neighbors plus g times the sum over the diagonal neighbors, on a square torus of even side L >=
+    4. They state Theorems 1.1 to 1.4 of the paper. (Theorem 1.1) For 0 <= g <= 1/2: bond reflection
+    positivity at every temperature, Gaussian domination, the infrared bound at zero temperature for
+    the momenta with E_g(k) > 0, and a unique ground state, a spin singlet, with strict reflection
+    positivity; also the properties of the reflection. (Theorem 1.2) Reflection positivity in
+    imaginary time for 0 <= g <= 1/2; for 0 <= g < 1/2 and 0 < h < 1 a lower bound of (s + alpha_0)
+    m_x^2(g; L) from every outer certificate for a central square of half side pi h, for L >= 2r,
+    where m_x^2 is the staggered magnetization squared and s, alpha_0, r are numbers of the
+    certificate; the limiting form of this bound along every increasing sequence of even tori on
+    which the moments converge (every such sequence of tori has a subsequence of this kind), for
+    prices that are bounded, and continuous outside a closed set of area zero; hat averages, the
+    constants 1/1536 and 5/3 of cubic interpolation, the Bernstein enclosure on a box, and the
+    polynomial expansion of the inverse energy with its integral. (Theorem 1.3) In every state whose
+    energy per site exceeds the ground state energy at g = 0 by delta, the average of a balanced
+    flip, on a connected core of p >= 2 sites that fits into the torus and with active pairs at most
+    d >= 1 exchanges apart, over all translates or over a packing of density at least 1/(4(9p-8)^2)
+    with distances greater than 8(p-1), is at least -K delta (1 + |log delta|)^d in the Marshall
+    gauge; for small delta on large even tori the real parts of all matrix elements of the reduced
+    density matrix on a nonempty finite set of sites, averaged over the translates and in the
+    Marshall gauge, between configurations with equal numbers of up spins are bounded below by a
+    positive constant that depends on the set; the same for the ground states of H_L(g) with g up to
+    some g* > 0, and with explicit bounds for the exchange of two spins at distance 2 (g <=
+    10^(-18)) and 8 (g <= 10^(-70)) and for balanced flips on four connected sites that change a
+    configuration with two spins up (g <= 10^(-112)); and, given the strip data, the correlation of
+    S^x at diagonal neighbors is above 1/1500 for 0 <= g <= 1/3 and above 1/30 for 0 <= g <= 0.1045
+    on all large even tori. (Theorem 1.4) Given both computer checks, the lower limit of m_x^2(g; L)
+    over the even tori is above 9.476/10^6 for 0 <= g <= 1/20000 and above 5.29/10^7 for 0 <= g <=
+    54/1000000, with the further bounds of Table 3 on smaller intervals, and the lower limit of the
+    full Néel order parameter is above three times these numbers. Also compared: three upper bounds
+    of the ground state energy per site in the limit of large tori, given the strip data, and the
+    lower bound -0.531764 of the operator of a 3 x 3 patch. Two large computer checks of the paper
+    are hypotheses about finite data, and Lean does not repeat them: matrix product tensors of bond
+    dimension 512 and 3072 (NarrowStrip, RotatedStrip, AveragedStrip), and an outer table with a
+    dual witness (CoupledWitness). Two arguments on paper, an error estimate for rounded tensors and
+    a lemma on normal forms of Pauli words, connect the output of the programs with these
+    hypotheses. They are in checks/COMPUTER_CHECKS.md. Only the energy bounds, Theorem 1.3 (3) and
+    Theorem 1.4 use them. No published result and no step of the proofs in the paper is assumed.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, cond-mat.str-el, cond-mat.stat-mech]
+  msc2020: [82B10, 82B20, 82B26, 81V70, 90C22]
+sources:
+- title: "Néel Long-Range Order and Uniqueness in the Frustrated 2D Spin-1/2 J1-J2 Heisenberg Antiferromagnet"
+  authors: [Dave Goel]
+  id: "10.5281/zenodo.25166407"
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25166407
+  relationship: formalizes
+  note: >-
+    Preprint; this DOI stands for all versions. The numbers of sections, theorems, tables and
+    equations are those of version 3 (doi:10.5281/zenodo.25451459). The formalization covers
+    Theorems 1.1 to 1.4; status.scope names what is left out. The programs and the tensors of the
+    computer checks are in the same Zenodo record.
+- title: "Phase transitions in quantum spin systems with isotropic and nonisotropic interactions"
+  authors: [Freeman J. Dyson, Elliott H. Lieb, Barry Simon]
+  id: "J. Stat. Phys. 18 (1978), 335-383"
+  type: paper
+  relationship: background
+  note: >-
+    The method of reflection positivity and infrared bounds for quantum spin systems.
+- title: "Existence of long range order in the frustrated Heisenberg model"
+  authors: [T. Kishi, K. Kubo]
+  id: "J. Phys. Soc. Jpn. 58 (1989), 2547-2552"
+  type: paper
+  relationship: background
+  note: >-
+    Bond reflection positivity of this model for 0 <= g <= 1/2, and long-range order on the square
+    lattice for spin at least 1 and small g (g < 0.072).
+- title: "Ground state properties of a fully frustrated quantum spin system"
+  authors: [Elliott H. Lieb, Peter Schupp]
+  id: "Phys. Rev. Lett. 83 (1999), 5362-5365"
+  type: paper
+  relationship: background
+  note: >-
+    The coefficient matrix of a state at a mirror, which the proof of the unique ground state uses.
+related_formalizations:
+- id: https://github.com/david44hello/paper_j1-j2-heisenberg-neel-lro/tree/8a36c9bff978cb07c915a02d4820c218c85c89b2/lean
+  relationship: builds-on
+  note: >-
+    The Lean files published with version 2 of the same paper. They prove the uniqueness of the
+    ground state in matrix form, and algebraic and arithmetic steps. The present library uses the
+    matrix form in Spin/CylinderGround.lean, connects it with the spin system, and adds Theorems 1.1
+    to 1.4.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Néel order for small frustration in the 2D spin-1/2 J1-J2 Heisenberg antiferromagnet, given two
+    computer checks, and its unique ground state
+  abstract: >-
+    Machine-checked proofs about the spin-1/2 Heisenberg antiferromagnet on the square lattice with
+    a diagonal coupling g >= 0. Without any hypothesis on data: on even tori of side L >= 4 and for
+    0 <= g <= 1/2, bond reflection positivity, the infrared bound for the momenta with E_g(k) > 0
+    and a unique singlet ground state; for g < 1/2 a lower bound of (s + alpha_0) times the
+    staggered magnetization squared from any certificate of a finite kind for a central square of
+    half side pi h with 0 < h < 1, on tori of side L >= 2r, where s, alpha_0 and r are numbers of
+    the certificate; and bounds that keep the local signs of Marshall, averaged over the translates,
+    in every state of low energy at g = 0. Given two computer checks, stated as hypotheses about
+    finite data: Néel long-range order of the ground states for 0 <= g <= 54/1000000, and positive
+    correlations of diagonal neighbors for 0 <= g <= 1/3 on all large even tori. Lean proves all
+    steps from the finite data to these theorems.
+status:
+  scope: >-
+    The twenty compared theorems state Theorems 1.1, 1.2, 1.3 and 1.4, the energy ceilings of Table
+    2 and Section 4.2 in the limit of large tori, and the operator bound of Section 4.2. Known gaps:
+    two computer checks are hypotheses and are not repeated in Lean. NarrowStrip, RotatedStrip and
+    AveragedStrip are hypotheses of theorem_energy_ceilings and, the first two, of
+    theorem_1_3_diagonal_ferromagnetism. CoupledWitness and RotatedStrip, or AveragedStrip for the
+    second part, are hypotheses of theorem_1_4_neel_order. Programs of the paper have checked them.
+    Two arguments on paper connect the output of the programs with the hypotheses: an error estimate
+    for rounded tensors, and a lemma on normal forms of Pauli words. Both are in
+    checks/COMPUTER_CHECKS.md with the output of the programs. RegistryChallenge.lean has twenty
+    open proofs, one for each compared theorem. No other file has open proofs. Not formalized:
+    Theorem 4.1, whose linear bound for d = 1 does not follow from the compared theorems; Lemma 4.3
+    as printed; values of the constants in Theorem 1.3 (2) for general sets; the seven operator
+    inequalities of Section 5.2 one by one (in their place CoupledWitness has one operator for each
+    of four rectangles); ground states of the infinite system; the optional bound 1/sqrt(2) for
+    Pauli words in Section 5.3; remarks on numerical discretizations; Section 6.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    The limits of large tori are statements about all large even tori with margins that do not
+    depend on L, so they cover every limit; in Theorem 1.4 the margin may depend on g. The finite
+    bound of Theorem 1.2 (2) needs neither rational rates nor a piecewise linear profile nor s > 0,
+    but L >= 2r. In its limit the prices are bounded, and continuous outside a closed set of area
+    zero, where the paper says piecewise continuous. Theorem 1.2 (3) is stated in five theorems
+    about general functions. Theorem 1.3 (1) also holds for the average over all translates. In
+    Theorem 1.3 (2) the constants delta_0, h and L_0 exist, without values, and the interval up to
+    10^(-112) for four sites is for flips that change some configuration with two spins up; every
+    flip by a balanced string is of this kind (a remark, not proved in Lean). The energy ceilings
+    hold in the limit of large tori, not only of even ones, with an error epsilon (1 + g).
+    WHAT_TO_READ.md lists the places where a statement or a proof differs from the paper.
+alignment:
+  statements:
+  - source: "Section 2.1 (the setting of Theorem 1.1)"
+    lean: J1J2NeelLRO.theorem_1_1_setting
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      On every even torus of side L >= 4 and for every real g: the Hamiltonian is Hermitian, the map
+      Theta is antilinear and multiplicative, keeps adjoints, conjugates traces and turns S_i^a into
+      -S_{theta i}^a, the mirror exchanges the two halves of the torus, and the shifted Hamiltonian
+      without a shift is (1.1). No hypothesis on data.
+  - source: "Theorem 1.1 (1), reflection positivity"
+    lean: J1J2NeelLRO.theorem_1_1_reflection_positivity
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For even L >= 4, 0 <= g <= 1/2, every beta > 0, every bond mirror perpendicular to one of the
+      two axes, and finitely many operators on one half of the torus.
+  - source: "Theorem 1.1 (1), Gaussian domination and (1.4)"
+    lean: J1J2NeelLRO.theorem_1_1_gaussian_domination
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For even L >= 4 and 0 <= g <= 1/2: 0 < Z(h) <= Z(0) for every real field h, every spin
+      component and every beta > 0, equation (2.4), the plane waves as eigenvectors of D_g with the
+      eigenvalues E_g(k), both forms of (1.4), and E_g(k) >= (1 - 2g) E_0(k) > 0 for g < 1/2 and k
+      not 0.
+  - source: "Theorem 1.1 (2)"
+    lean: J1J2NeelLRO.theorem_1_1_infrared_bound
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For even L >= 4, 0 <= g <= 1/2 and every momentum k of the torus with E_g(k) > 0. The
+      projection is onto all ground states, so uniqueness is not used in the statement.
+  - source: "Theorem 1.1 (3)"
+    lean: J1J2NeelLRO.theorem_1_1_unique_ground_state
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For even L >= 4 and all 0 <= g <= 1/2, the endpoint g = 1/2 included: the ground space has
+      dimension one, its vectors are singlets, the reduced density matrix of every half torus is
+      positive definite, and the ground state expectation of B Theta(B) is positive for every
+      operator B, not 0, on a half torus.
+  - source: "Theorem 1.2 (1)"
+    lean: J1J2NeelLRO.theorem_1_2_laplace_reflection_positivity
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For even L >= 4 and 0 <= g <= 1/2: the kernel (3.1) for finitely many sites on one half torus,
+      for every beta > 0 and times in [0, beta], and the matrices (3.4) for finitely many rates >=
+      0, r <= L/2 distances, every transverse momentum and both directions.
+  - source: "Theorem 1.2 (2), the finite bound (3.7)"
+    lean: J1J2NeelLRO.theorem_1_2_finite_torus_bound
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      From every outer certificate, for even L >= 4 with L >= 2r, 0 <= g < 1/2 and 0 < h < 1.
+      Rational rates, a piecewise linear profile and s > 0 are not needed.
+  - source: "Theorem 1.2 (2), the limit L to infinity"
+    lean: J1J2NeelLRO.theorem_1_2_continuum_limit
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      From every outer certificate, with numbers W, V_2, V_4, T >= 0 that bound its functions on the
+      central square as in (3.9), for 0 <= g <= b < 1/2, 0 < h < 1, and prices that are bounded, and
+      continuous outside a closed set of area zero: the bound (3.9) of the central charge, the
+      convergent subsequences, and the bound with integrals over the outer zone along every
+      convergent sequence of even tori. The integrals converge.
+  - source: "Theorem 1.2 (3), hat averages (3.10)"
+    lean: J1J2NeelLRO.theorem_1_2_hat_profile
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For finitely many increasing knots, at least one, positive semidefinite matrices at the knots,
+      and weights >= 0: the profile is continuous, positive semidefinite and linear between knots,
+      and its pairing with the matrices at the nodes is the pairing with the hat averages.
+  - source: "Theorem 1.2 (3), the constants 1/1536 and 5/3, and (3.11)"
+    lean: J1J2NeelLRO.theorem_1_2_interpolation_constants
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Both numbers are the exact maxima over [0, 1].
+  - source: "Theorem 1.2 (3), the enclosure (3.13)"
+    lean: J1J2NeelLRO.theorem_1_2_bernstein_certificate
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For functions that are four times continuously differentiable in each variable on a box with
+      sides a, b > 0, with bounds of the absolute values of the two pure fourth derivatives there.
+      No mixed derivative occurs. If the 16 control polynomials are nonnegative for all omega >= 0,
+      the sum is nonnegative at every point of the box and for every omega >= 0.
+  - source: "Theorem 1.2 (3), the inverse energy (3.14)"
+    lean: J1J2NeelLRO.theorem_1_2_geometric_remainder
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For 0 < a <= E <= b < 2a: the identity, and a remainder between 0 and 3^(-12)/(2a).
+  - source: "Theorem 1.2 (3), the integral of the inverse energy"
+    lean: J1J2NeelLRO.theorem_1_2_inverse_energy_integral
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      On a measurable set where the measurable energy lies between a > 0 and b < 2a, for an
+      integrable weight >= 0. The integrals converge.
+  - source: "Theorem 1.3 (1) and Theorem 4.2"
+    lean: J1J2NeelLRO.theorem_1_3_near_linear_sign_loss
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For a connected core of p >= 2 sites that fits into the even torus, L >= 4, and a balanced
+      flip whose active pairs are at most d >= 1 exchanges apart: a packing whose copies have
+      distances greater than 8(p-1) and whose density is at least 1/(4(9p-8)^2) exists, (4.3) holds
+      with its constants in every state for each nonempty packing with these distances, and the
+      near-linear bound holds with one constant K(p, d), for each nonempty packing with these
+      distances and at least this density, and for the average over all translates. All averages are
+      in the Marshall gauge.
+  - source: "Theorem 1.3 (2) and Theorem 4.4"
+    lean: J1J2NeelLRO.theorem_1_3_strict_local_signs
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      In the Marshall gauge, averaged over all translates. For every nonempty finite set A of sites
+      there are delta_0 > 0, h > 0 and L_0 such that in every state with delta <= delta_0 on an even
+      torus with L >= L_0 the real parts of all entries between configurations with equal numbers of
+      up spins are at least h. The paper calls these constants explicit, Lean does not give their
+      values. No symmetry of the state is assumed.
+  - source: "Theorem 1.3 (2), the ground states of H_L(g)"
+    lean: J1J2NeelLRO.theorem_1_3_ground_state_signs
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      On all large even tori, in the Marshall gauge and averaged over all translates. For every
+      nonempty finite set A an interval 0 <= g <= g* with a positive lower bound of the real parts
+      of all entries of the reduced density matrix on A between configurations with equal numbers of
+      up spins. For the exchange of two opposite spins at nearest neighbor distance 2: 0 <= g <=
+      10^(-18) with the lower bound 10^(-8). At distance 8: 0 <= g <= 10^(-70) with 10^(-33). For
+      balanced flips on a connected core of four sites that change some configuration with two spins
+      up: 0 <= g <= 10^(-112) with 10^(-81). Every flip by a balanced string on such a core is of
+      this kind (a remark, not proved in Lean).
+  - source: "Table 2 and Section 4.2, the energy ceilings"
+    lean: J1J2NeelLRO.theorem_energy_ceilings
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Given the strip data of bond dimension 3072 or 512 (RotatedStrip, AveragedStrip, NarrowStrip),
+      which computer programs have checked. Lean proves from these finite data the three ceilings in
+      the limit of large tori: for every epsilon > 0 the energy per site is at most e_0 + e_1 g +
+      epsilon (1 + g) for all g >= 0 and all large L.
+  - source: "Section 4.2, the operator K' of the 3 x 3 patch"
+    lean: J1J2NeelLRO.theorem_3_by_3_anchor
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      K' >= -0.531764 as an operator on all nine sites, and the translates of K' add up to the
+      Hamiltonian with diagonal coupling 73/128 + 2842/2^20 on every even torus with L >= 4. No
+      computer check is assumed.
+  - source: "Theorem 1.3 (3)"
+    lean: J1J2NeelLRO.theorem_1_3_diagonal_ferromagnetism
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Given the strip data of bond dimension 512 and 3072 (NarrowStrip, RotatedStrip), which
+      computer programs have checked. On all large even tori the correlation is above 1/1500 for 0
+      <= g <= 1/3 and above 1/30 for 0 <= g <= 0.1045, with a margin that does not depend on L or g.
+      The energy defect is at most 0.2981 g for 0 <= g <= 0.10.
+  - source: "Theorem 1.4"
+    lean: J1J2NeelLRO.theorem_1_4_neel_order
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Given the coupled outer table and dual witness (CoupledWitness) and the strip data of bond
+      dimension 3072 (RotatedStrip, or AveragedStrip for the second part), which computer programs
+      have checked. The lower limit of m_x^2 over the even tori is above the bound of Table 3, and
+      the one of the full order parameter above three times this bound: with RotatedStrip for 0 <= g
+      up to 1/50000, 1/25000, 1/20000 and 54/1000000, with AveragedStrip up to 1/50000, 1/25000 and
+      47/1000000.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+acknowledgements: >-
+  Uses Mathlib v4.35.0, in particular the continuous functional calculus, matrix exponentials, positive semidefinite
+  matrices, integration and Fourier sums on finite groups.

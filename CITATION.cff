@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this manuscript or its verification archives, please cite it as below."
 type: article
-title: "Neel Long-Range Order and Uniqueness in the Frustrated 2D Spin-1/2 J1-J2 Heisenberg Antiferromagnet"
-version: "v3"
-date-released: "2026-12-20"
+title: "Néel Long-Range Order and Uniqueness in the Frustrated 2D Spin-1/2 J1–J2 Heisenberg Antiferromagnet"
+version: "v4"
+date-released: 2026-12-24
 doi: "10.5281/zenodo.25166407"
 url: "https://github.com/david44hello/paper_j1-j2-heisenberg-neel-lro"
 authors:
