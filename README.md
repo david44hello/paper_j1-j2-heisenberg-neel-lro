@@ -17,6 +17,8 @@ Lean 4 source: https://github.com/david44hello/paper_j1-j2-heisenberg-neel-lro/t
 
 Theorem numbers as in version 4 of the paper.
 
+Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-18-000022&version=2
+
 Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_j1-j2-heisenberg-neel-lro/
 
 ## Contents
