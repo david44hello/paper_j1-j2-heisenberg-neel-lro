@@ -1,4 +1,4 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
 public import Mathlib
@@ -459,62 +459,175 @@ abbrev Window := Fin 4 × Fin 24
 /-- The site with the number `i = 12 x + y` in the cell `j` of the strip `k`. -/
 def windowSite (k j : Fin 2) (i : Fin 24) : Window := (Fin.ofNat 4 (2 * j + i / 12), Fin.ofNat 24 (12 * k + i % 12))
 
-/-- The product of the `24` tensors of a cell for the spins `s`: up the first column, then up the second one. -/
-def cellTensor {D : ℕ} (B : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (s : Conf (Fin 24)) : Matrix (Fin D) (Fin D) ℂ :=
-  (List.ofFn fun i => B i (s i)).prod
-
-/-- Two independent strips on the window. Each is the matrix product state of its two cells, with the density matrix `diag p`
-on the left bond and with the right bond traced out. -/
-def stripState {D : ℕ} (B : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (p : Fin D → ℝ) : Op Window := fun s t =>
-  ∏ k : Fin 2, (diagonal (fun a => (p a : ℂ)) * cellTensor B (s ∘ windowSite k 0) * cellTensor B (s ∘ windowSite k 1) *
-    (cellTensor B (t ∘ windowSite k 1))ᴴ * (cellTensor B (t ∘ windowSite k 0))ᴴ).trace
-
-/-- The product of the two seam gates of the window. A gate `G` acts on a rectangle of two columns, those of one cell, and of
-the four rows `10, …, 13` around the seam. -/
-def seamGates (G : Op (Fin 2 × Fin 4)) : Op Window :=
-  embed (fun q => (Fin.ofNat 4 q.1, Fin.ofNat 24 (10 + q.2))) G *
-    embed (fun q => (Fin.ofNat 4 (2 + q.1), Fin.ofNat 24 (10 + q.2))) G
-
-/-- The energy `Re Tr(ρ S_u · S_v)` of the bond between `u = (X, h)` and `v = (X', h')` in the window. -/
-def bondEnergy (ρ : Op Window) (X h X' h' : ℕ) : ℝ :=
-  (ρ * exchange (Fin.ofNat 4 X, Fin.ofNat 24 h) (Fin.ofNat 4 X', Fin.ofNat 24 h')).trace.re
-
 /-- The trace norm of the Hermitian matrix `X` is at most `ε`: it is the difference of two positive semidefinite matrices
 whose traces add up to at most `ε`. -/
 def TraceNormLE {n : Type*} [Fintype n] (X : Matrix n n ℂ) (ε : ℝ) : Prop :=
   ∃ P Q : Matrix n n ℂ, P.PosSemidef ∧ Q.PosSemidef ∧ X = P - Q ∧ P.trace.re + Q.trace.re ≤ ε
 
-/-- There are tensors of bond dimension `D` for a strip of width `12`, and a seam gate `G`, with these properties. The tensors
-are normalized; the density matrices `diag p_i` on the bonds are carried into each other up to errors that add up to `δ` in
-one cell; `G` is unitary. In the state of the window with its gates, the nearest and the diagonal bonds that start in one seam
-cell, the columns `0, 1` and the rows `6, …, 17`, have the energies `r₀` and `r₁` per site at most. Those of them that cross
-from the first cell to the second have the energies `c₀` and `c₁` per site at least.
-
-The programs work with tensors whose entries are multiples of `2^(-58)`. These are normalized up to `2.1 · 10^(-13)`, and
-every product is rounded. The bounds `δ`, `r₀, r₁, c₀, c₁` contain an allowance for both errors, for the exactly normalized
-tensors next to the computed ones. This error estimate is written out in the notes of the package, it is not a part of the
-Lean proof. -/
-def StripCertificate (D : ℕ) (δ r₀ r₁ c₀ c₁ : ℝ) : Prop :=
-  ∃ (B : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (p : Fin 24 → Fin D → ℝ) (ε : Fin 24 → ℝ) (G : Op (Fin 2 × Fin 4)),
-    (∀ i, ∑ s, B i s * (B i s)ᴴ = 1) ∧ (∀ i a, 0 ≤ p i a) ∧ (∀ i, ∑ a, p i a = 1) ∧
-    (∀ i, TraceNormLE ((∑ s, (B i s)ᴴ * diagonal (fun a => (p i a : ℂ)) * B i s) - diagonal (fun a => (p (i + 1) a : ℂ))) (ε i)) ∧
-    ∑ i, ε i ≤ δ ∧ Gᴴ * G = 1 ∧
-    let ρ := seamGates G * stripState B (p 0) * (seamGates G)ᴴ
-    (1 / 24 : ℝ) * ∑ X ∈ range 2, ∑ h ∈ Ico 6 18, (bondEnergy ρ X h (X + 1) h + bondEnergy ρ X h X (h + 1)) ≤ r₀ ∧
-    (1 / 24 : ℝ) * ∑ X ∈ range 2, ∑ h ∈ Ico 6 18,
-      (bondEnergy ρ X h (X + 1) (h + 1) + bondEnergy ρ X h (X + 1) (h - 1)) ≤ r₁ ∧
-    c₀ ≤ (1 / 24 : ℝ) * ∑ h ∈ Ico 6 18, bondEnergy ρ 1 h 2 h ∧
-    c₁ ≤ (1 / 24 : ℝ) * ∑ h ∈ Ico 6 18, (bondEnergy ρ 1 h 2 (h + 1) + bondEnergy ρ 1 h 2 (h - 1))
-
-/-- The data behind the ceiling with slab rotations in Table 2. -/
-def RotatedStrip : Prop := StripCertificate 3072 (2.9884 / 10 ^ 13) (-0.66792131094) 0.40615589532 (-0.16630376) 0.2023337
-
-/-- The data behind the ordinary averaged ceiling in Table 2: a coarser bound of the drift, and nothing about the crossing
-bonds (the bounds `-3/8` and `-3/4` hold in every state). -/
-def AveragedStrip : Prop := StripCertificate 3072 (6 / 10 ^ 11) (-0.6679213) 0.406155896 (-3 / 8) (-3 / 4)
-
-/-- The data behind the ceiling of Section 4.2 with bond dimension `512`. -/
-def NarrowStrip : Prop := StripCertificate 512 (1 / 10 ^ 11) (-0.664975) 0.396545 (-3 / 8) (-3 / 4)
+/-- Squared Frobenius norm `∑_{i, j} ‖A i j‖^2`. -/
+def frobNormSq {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℂ) : ℝ := ∑ i, ∑ j, ‖A i j‖ ^ 2
+/-- Frobenius norm `‖A‖_F = √(∑_{i, j} ‖A i j‖^2)`. -/
+def frobNorm {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℂ) : ℝ := Real.sqrt (frobNormSq A)
+/-- One site contraction instruction: `some (a, b)` for open spins `(bra a, ket b)`, or `none` for a traced site. -/
+abbrev SiteAction := Option (Bool × Bool)
+/-- `C` is a rounded product of `A` and `B` at resolution `u` (`‖C_{ij} - (AB)_{ij}‖ ≤ u/2`). -/
+def IsRoundedProd {D : ℕ} (u : ℝ) (A B C : Matrix (Fin D) (Fin D) ℂ) : Prop := ∀ i j, ‖C i j - (A * B) i j‖ ≤ u / 2
+/-- `C` is a rounded triple product of `A * X * B` at resolution `u` in either parenthesization. -/
+def IsRoundedTripleProd {D : ℕ} (u : ℝ) (A X B C : Matrix (Fin D) (Fin D) ℂ) : Prop :=
+  (∃ Y, IsRoundedProd u A X Y ∧ IsRoundedProd u Y B C) ∨ (∃ Y, IsRoundedProd u X B Y ∧ IsRoundedProd u A Y C)
+/-- One rounded left contraction step along a strip (either parenthesization). -/
+def IsRoundedLeftStep {D : ℕ} (Btilde : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (u : ℝ) (i : Fin 24)
+    (act : SiteAction) (X X' : Matrix (Fin D) (Fin D) ℂ) : Prop :=
+  match act with
+  | some (a, b) => IsRoundedTripleProd u (Btilde i a)ᴴ X (Btilde i b) X'
+  | none => ∃ Z : Bool → Matrix (Fin D) (Fin D) ℂ, (∀ s, IsRoundedTripleProd u (Btilde i s)ᴴ X (Btilde i s) (Z s)) ∧ X' = ∑ s, Z s
+/-- One rounded right contraction step along a strip (either parenthesization). -/
+def IsRoundedRightStep {D : ℕ} (Btilde : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (u : ℝ) (i : Fin 24)
+    (act : SiteAction) (Z Z' : Matrix (Fin D) (Fin D) ℂ) : Prop :=
+  match act with
+  | some (a, b) => IsRoundedTripleProd u (Btilde i b) Z (Btilde i a)ᴴ Z'
+  | none => ∃ W : Bool → Matrix (Fin D) (Fin D) ℂ, (∀ s, IsRoundedTripleProd u (Btilde i s) Z (Btilde i s)ᴴ (W s)) ∧ Z' = ∑ s, W s
+/-- One-step contraction error budget `e₁ = 6 β + 3 D (1 + ⌊√D⌋) u`. -/
+def stepBudget (D : ℕ) (β u : ℝ) : ℝ := 6 * β + 3 * (D : ℝ) * (1 + (Nat.sqrt D : ℝ)) * u
+/-- Entrywise contraction error budget `ε = 183 e₁ + D^2 u`. -/
+def entryBudget (D : ℕ) (β u : ℝ) : ℝ := 183 * stepBudget D β u + (D : ℝ) ^ 2 * u
+/-- Sequence of rounded left contraction steps from `X` to `X'`. -/
+def IsRoundedLeftChain {D : ℕ} (Btilde : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (u : ℝ) :
+    List (Fin 24 × SiteAction) → Matrix (Fin D) (Fin D) ℂ → Matrix (Fin D) (Fin D) ℂ → Prop
+  | [], X, X' => X' = X
+  | (i, act) :: rest, X, X' => ∃ X₁, IsRoundedLeftStep Btilde u i act X X₁ ∧ IsRoundedLeftChain Btilde u rest X₁ X'
+/-- Sequence of rounded right contraction steps from `Z` to `Z'`. -/
+def IsRoundedRightChain {D : ℕ} (Btilde : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (u : ℝ) :
+    List (Fin 24 × SiteAction) → Matrix (Fin D) (Fin D) ℂ → Matrix (Fin D) (Fin D) ℂ → Prop
+  | [], Z, Z' => Z' = Z
+  | (i, act) :: rest, Z, Z' => ∃ Z₁, IsRoundedRightChain Btilde u rest Z Z₁ ∧ IsRoundedRightStep Btilde u i act Z₁ Z'
+/-- The four bond classes by incidence with the two seam gates. -/
+inductive BondClass | noGate | oneGateBoth | oneGateOne | twoGates deriving DecidableEq
+/-- Site `(x, y)` lies in gate 0 (`columns 0, 1`, `rows 10..13`). -/
+def inGate0 (w : Window) : Bool := w.1.1 < 2 && 10 ≤ w.2.1 && w.2.1 < 14
+/-- Site `(x, y)` lies in gate 1 (`columns 2, 3`, `rows 10..13`). -/
+def inGate1 (w : Window) : Bool := 2 ≤ w.1.1 && 10 ≤ w.2.1 && w.2.1 < 14
+/-- Classification of a bond `(u, v)` on `Window`. -/
+def classifyBond (u v : Window) : BondClass :=
+  let g0 := inGate0 u || inGate0 v; let g1 := inGate1 u || inGate1 v
+  if g0 && g1 then .twoGates else if g0 then (if inGate0 u && inGate0 v then .oneGateBoth else .oneGateOne)
+  else if g1 then (if inGate1 u && inGate1 v then .oneGateBoth else .oneGateOne) else .noGate
+/-- The 48 nearest bonds of the seam cell. -/
+def nearestBondList : List (Window × Window) :=
+  ((List.range 2).flatMap fun X => (List.range 12).map fun d => ((Fin.ofNat 4 X, Fin.ofNat 24 (6 + d)), (Fin.ofNat 4 (X + 1), Fin.ofNat 24 (6 + d)))) ++
+  ((List.range 2).flatMap fun X => (List.range 12).map fun d => ((Fin.ofNat 4 X, Fin.ofNat 24 (6 + d)), (Fin.ofNat 4 X, Fin.ofNat 24 (6 + d + 1))))
+/-- The 48 diagonal bonds of the seam cell. -/
+def diagonalBondList : List (Window × Window) :=
+  ((List.range 2).flatMap fun X => (List.range 12).map fun d => ((Fin.ofNat 4 X, Fin.ofNat 24 (6 + d)), (Fin.ofNat 4 (X + 1), Fin.ofNat 24 (6 + d + 1)))) ++
+  ((List.range 2).flatMap fun X => (List.range 12).map fun d => ((Fin.ofNat 4 X, Fin.ofNat 24 (6 + d)), (Fin.ofNat 4 (X + 1), Fin.ofNat 24 (6 + d - 1))))
+/-- The 12 crossing nearest bonds. -/
+def crossingNearestList : List (Window × Window) :=
+  (List.range 12).map fun d => ((Fin.ofNat 4 1, Fin.ofNat 24 (6 + d)), (Fin.ofNat 4 2, Fin.ofNat 24 (6 + d)))
+/-- The 24 crossing diagonal bonds. -/
+def crossingDiagonalList : List (Window × Window) :=
+  ((List.range 12).map fun d => ((Fin.ofNat 4 1, Fin.ofNat 24 (6 + d)), (Fin.ofNat 4 2, Fin.ofNat 24 (6 + d + 1)))) ++
+  ((List.range 12).map fun d => ((Fin.ofNat 4 1, Fin.ofNat 24 (6 + d)), (Fin.ofNat 4 2, Fin.ofNat 24 (6 + d - 1))))
+/-- Local allowance `ℓ_0` for nearest bonds. -/
+def nearestAllowance (ε d : ℝ) : ℝ := (3 / 96 : ℝ) * (ε * (30 * 8 + 10 * 192 + 4 * 546 + 4 * 12288 : ℝ) + 12 * d * 18)
+/-- Local allowance `ℓ_1` for diagonal bonds. -/
+def diagonalAllowance (ε d : ℝ) : ℝ := (3 / 96 : ℝ) * (ε * (28 * 8 + 6 * 192 + 8 * 546 + 6 * 12288 : ℝ) + 12 * d * 20)
+/-- Embedding of gate 0 on `Window`. -/
+def gateMap0 (q : Fin 2 × Fin 4) : Window := (Fin.ofNat 4 q.1, Fin.ofNat 24 (10 + q.2))
+/-- Embedding of gate 1 on `Window`. -/
+def gateMap1 (q : Fin 2 × Fin 4) : Window := (Fin.ofNat 4 (2 + q.1), Fin.ofNat 24 (10 + q.2))
+/-- Position `m : Fin 48` on strip `k : Fin 2` as a site of `Window`. -/
+def stripWindowSite (k : Fin 2) (m : Fin 48) : Window := windowSite k ⟨m.1 / 24, Nat.div_lt_of_lt_mul m.2⟩ (Fin.ofNat 24 m.1)
+/-- Action list on sites `[i₀, i₁]` (`i₀ ≤ i₁ < 48`) for a subset `A ⊆ Fin 48` and configurations `x, y : Conf A`. -/
+def stripMidActions (i₀ i₁ : ℕ) (h₁ : i₁ < 48) (A : Finset (Fin 48)) (x y : Conf (A : Set (Fin 48))) :
+    List (Fin 24 × SiteAction) :=
+  List.ofFn fun r : Fin (i₁ + 1 - i₀) =>
+    let pos : Fin 48 := ⟨i₀ + r.1, Nat.lt_of_lt_of_le (Nat.add_lt_of_lt_sub' r.2) h₁⟩
+    (Fin.ofNat 24 pos.1, if h : pos ∈ A then some (y ⟨pos, h⟩, x ⟨pos, h⟩) else none)
+/-- Tensor product of two strip reduced density matrices on `S = image (stripWindowSite 0) A₀ ∪ image (stripWindowSite 1) A₁`. -/
+def stripKronOp {A₀ A₁ : Finset (Fin 48)} {S : Finset Window}
+    (hS : S = A₀.image (stripWindowSite 0) ∪ A₁.image (stripWindowSite 1))
+    (ρ₀ : Op (A₀ : Set (Fin 48))) (ρ₁ : Op (A₁ : Set (Fin 48))) : Op (S : Set Window) := fun x y =>
+  ρ₀ (fun m => x ⟨stripWindowSite 0 m.1, hS ▸ Finset.mem_union_left _ (Finset.mem_image_of_mem _ m.2)⟩)
+     (fun m => y ⟨stripWindowSite 0 m.1, hS ▸ Finset.mem_union_left _ (Finset.mem_image_of_mem _ m.2)⟩) *
+  ρ₁ (fun m => x ⟨stripWindowSite 1 m.1, hS ▸ Finset.mem_union_right _ (Finset.mem_image_of_mem _ m.2)⟩)
+     (fun m => y ⟨stripWindowSite 1 m.1, hS ▸ Finset.mem_union_right _ (Finset.mem_image_of_mem _ m.2)⟩)
+/-- A rounded bond evaluation `ref` for bond `(u, v)` (`u ≠ v`) backed by rounded left/right MPS contractions of length
+`≤ 60`, pairing error `≤ D^2 u`, and the rounded seam gate `Gtilde`. -/
+structure RoundedBondEval {D : ℕ} (Btilde : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (p : Fin 24 → Fin D → ℝ)
+    (Gtilde : Op (Fin 2 × Fin 4)) (u_res : ℝ) (u v : Window) (ref : ℝ) : Prop where
+  ne : u ≠ v
+  eval_case :
+    match classifyBond u v with
+    | .noGate =>
+      ∃ (k : Fin 2) (i₀ i₁ : ℕ) (_ : i₀ ≤ i₁) (h₁ : i₁ < 48) (A : Finset (Fin 48))
+        (_ : ∀ m ∈ A, i₀ ≤ m.1 ∧ m.1 ≤ i₁) (_ : A.card = 2)
+        (hu : ∃ m ∈ A, stripWindowSite k m = u) (hv : ∃ m ∈ A, stripWindowSite k m = v) (ρtilde : Op (A : Set (Fin 48))),
+        (∀ x y : Conf (A : Set (Fin 48)), ∃ (L R : List (Fin 24 × SiteAction)) (Xtilde Ztilde : Matrix (Fin D) (Fin D) ℂ),
+          L ++ R = stripMidActions i₀ i₁ h₁ A x y ∧ L.length + R.length ≤ 60 ∧
+          IsRoundedLeftChain Btilde u_res L (diagonal (fun a => (p (Fin.ofNat 24 i₀) a : ℂ))) Xtilde ∧
+          IsRoundedRightChain Btilde u_res R 1 Ztilde ∧ ‖ρtilde x y - (Xtilde * Ztilde).trace‖ ≤ (D : ℝ) ^ 2 * u_res) ∧
+        ref = (ρtilde * exchange (⟨Classical.choose hu, (Classical.choose_spec hu).1⟩ : (A : Set (Fin 48)))
+          (⟨Classical.choose hv, (Classical.choose_spec hv).1⟩ : (A : Set (Fin 48)))).trace.re
+    | cls =>
+      ∃ (i₀ j₀ i₁ j₁ : ℕ) (_ : i₀ ≤ j₀) (hj₀ : j₀ < 48) (_ : i₁ ≤ j₁) (hj₁ : j₁ < 48) (A₀ A₁ : Finset (Fin 48))
+        (_ : ∀ m ∈ A₀, i₀ ≤ m.1 ∧ m.1 ≤ j₀) (_ : ∀ m ∈ A₁, i₁ ≤ m.1 ∧ m.1 ≤ j₁)
+        (_ : (cls = .oneGateBoth ∧ A₀.card = 4 ∧ A₁.card = 4) ∨ (cls = .oneGateOne ∧ A₀.card ≤ 5 ∧ A₁.card ≤ 5) ∨
+          (cls = .twoGates ∧ A₀.card = 8 ∧ A₁.card = 8))
+        (S : Finset Window) (hS_eq : S = A₀.image (stripWindowSite 0) ∪ A₁.image (stripWindowSite 1))
+        (huS : u ∈ S) (hvS : v ∈ S) (hg0 : (inGate0 u || inGate0 v) = true → ∀ q, gateMap0 q ∈ S)
+        (hg1 : (inGate1 u || inGate1 v) = true → ∀ q, gateMap1 q ∈ S)
+        (ρtilde₀ : Op (A₀ : Set (Fin 48))) (ρtilde₁ : Op (A₁ : Set (Fin 48))),
+        (∀ x y : Conf (A₀ : Set (Fin 48)), ∃ (L R : List (Fin 24 × SiteAction)) (Xtilde Ztilde : Matrix (Fin D) (Fin D) ℂ),
+          L ++ R = stripMidActions i₀ j₀ hj₀ A₀ x y ∧ L.length + R.length ≤ 60 ∧
+          IsRoundedLeftChain Btilde u_res L (diagonal (fun a => (p (Fin.ofNat 24 i₀) a : ℂ))) Xtilde ∧
+          IsRoundedRightChain Btilde u_res R 1 Ztilde ∧ ‖ρtilde₀ x y - (Xtilde * Ztilde).trace‖ ≤ (D : ℝ) ^ 2 * u_res) ∧
+        (∀ x y : Conf (A₁ : Set (Fin 48)), ∃ (L R : List (Fin 24 × SiteAction)) (Xtilde Ztilde : Matrix (Fin D) (Fin D) ℂ),
+          L ++ R = stripMidActions i₁ j₁ hj₁ A₁ x y ∧ L.length + R.length ≤ 60 ∧
+          IsRoundedLeftChain Btilde u_res L (diagonal (fun a => (p (Fin.ofNat 24 i₁) a : ℂ))) Xtilde ∧
+          IsRoundedRightChain Btilde u_res R 1 Ztilde ∧ ‖ρtilde₁ x y - (Xtilde * Ztilde).trace‖ ≤ (D : ℝ) ^ 2 * u_res) ∧
+        let ρtildeS : Op (S : Set Window) := stripKronOp hS_eq ρtilde₀ ρtilde₁
+        let Gtilde0 : Op (S : Set Window) := if h : (inGate0 u || inGate0 v) = true then embed (fun q => ⟨gateMap0 q, hg0 h q⟩) Gtilde else 1
+        let Gtilde1 : Op (S : Set Window) := if h : (inGate1 u || inGate1 v) = true then embed (fun q => ⟨gateMap1 q, hg1 h q⟩) Gtilde else 1
+        let GtildeS : Op (S : Set Window) := Gtilde0 * Gtilde1
+        ref = (GtildeS * ρtildeS * GtildeSᴴ * exchange (⟨u, huS⟩ : (S : Set Window)) (⟨v, hvS⟩ : (S : Set Window))).trace.re
+/-- Upper-bound-only rounded strip check (no crossing lower-bound margins required; Lean supplies `-3/8` and `-3/4` from exact state positivity). -/
+def RoundedStripCheckUpper (D : ℕ) (δ r₀ r₁ : ℝ) : Prop :=
+  ∃ (Btilde : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (p : Fin 24 → Fin D → ℝ) (Gtilde : Op (Fin 2 × Fin 4))
+    (β d u_res : ℝ) (w t : Fin 24 → ℝ) (refN refD : Window × Window → ℝ),
+    0 ≤ β ∧ β ≤ 1 / 50 ∧ 0 ≤ d ∧ d ≤ 1 / 50 ∧ 0 ≤ u_res ∧ 60 * stepBudget D β u_res ≤ 1 ∧ 12288 * entryBudget D β u_res ≤ 1 ∧
+    (∀ i, frobNorm (∑ s, Btilde i s * (Btilde i s)ᴴ - 1) ≤ β) ∧ frobNorm (Gtildeᴴ * Gtilde - 1) ≤ d ∧
+    (∀ i a, 0 ≤ p i a) ∧ (∀ i, ∑ a, p i a = 1) ∧
+    (∀ i, 0 ≤ w i ∧ w i ≤ β ∧ frobNorm ((∑ s, Btilde i s * (Btilde i s)ᴴ - 1) * diagonal (fun a => (Real.sqrt (p i a) : ℂ))) ≤ w i) ∧
+    (∀ i, 0 ≤ t i ∧ TraceNormLE (∑ s, (Btilde i s)ᴴ * diagonal (fun a => (p i a : ℂ)) * Btilde i s - diagonal (fun a => (p (i + 1) a : ℂ))) (t i)) ∧
+    ∑ i, ((1 + β) * (1 + 2 * β) * w i + t i) ≤ δ ∧
+    (∀ b ∈ nearestBondList, RoundedBondEval Btilde p Gtilde u_res b.1 b.2 (refN b)) ∧
+    (∀ b ∈ diagonalBondList, RoundedBondEval Btilde p Gtilde u_res b.1 b.2 (refD b)) ∧
+    let ε := entryBudget D β u_res
+    (1 / 24 : ℝ) * (nearestBondList.map refN).sum + nearestAllowance ε d + 66 * δ / 24 ≤ r₀ ∧
+    (1 / 24 : ℝ) * (diagonalBondList.map refD).sum + diagonalAllowance ε d + 68 * δ / 24 ≤ r₁
+/-- Full rounded strip check (upper ceilings and crossing lower bounds). Lean derives exact normalized tensors, drift, and bond bounds. -/
+def RoundedStripCheck (D : ℕ) (δ r₀ r₁ c₀ c₁ : ℝ) : Prop :=
+  ∃ (Btilde : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (p : Fin 24 → Fin D → ℝ) (Gtilde : Op (Fin 2 × Fin 4))
+    (β d u_res : ℝ) (w t : Fin 24 → ℝ) (refN refD : Window × Window → ℝ),
+    0 ≤ β ∧ β ≤ 1 / 50 ∧ 0 ≤ d ∧ d ≤ 1 / 50 ∧ 0 ≤ u_res ∧ 60 * stepBudget D β u_res ≤ 1 ∧ 12288 * entryBudget D β u_res ≤ 1 ∧
+    (∀ i, frobNorm (∑ s, Btilde i s * (Btilde i s)ᴴ - 1) ≤ β) ∧ frobNorm (Gtildeᴴ * Gtilde - 1) ≤ d ∧
+    (∀ i a, 0 ≤ p i a) ∧ (∀ i, ∑ a, p i a = 1) ∧
+    (∀ i, 0 ≤ w i ∧ w i ≤ β ∧ frobNorm ((∑ s, Btilde i s * (Btilde i s)ᴴ - 1) * diagonal (fun a => (Real.sqrt (p i a) : ℂ))) ≤ w i) ∧
+    (∀ i, 0 ≤ t i ∧ TraceNormLE (∑ s, (Btilde i s)ᴴ * diagonal (fun a => (p i a : ℂ)) * Btilde i s - diagonal (fun a => (p (i + 1) a : ℂ))) (t i)) ∧
+    ∑ i, ((1 + β) * (1 + 2 * β) * w i + t i) ≤ δ ∧
+    (∀ b ∈ nearestBondList, RoundedBondEval Btilde p Gtilde u_res b.1 b.2 (refN b)) ∧
+    (∀ b ∈ diagonalBondList, RoundedBondEval Btilde p Gtilde u_res b.1 b.2 (refD b)) ∧
+    let ε := entryBudget D β u_res
+    (1 / 24 : ℝ) * (nearestBondList.map refN).sum + nearestAllowance ε d + 66 * δ / 24 ≤ r₀ ∧
+    (1 / 24 : ℝ) * (diagonalBondList.map refD).sum + diagonalAllowance ε d + 68 * δ / 24 ≤ r₁ ∧
+    c₀ ≤ (1 / 24 : ℝ) * (crossingNearestList.map refN).sum - nearestAllowance ε d - 66 * δ / 24 ∧
+    c₁ ≤ (1 / 24 : ℝ) * (crossingDiagonalList.map refD).sum - diagonalAllowance ε d - 68 * δ / 24
+/-- External rounded computer check for bond dimension `3072` (implies both rotated and averaged ceilings of Table 2). -/
+def RoundedRotatedStrip : Prop :=
+  RoundedStripCheck 3072 (2.9884 / 10 ^ 13) (-0.66792131094) 0.40615589532 (-0.16630376) 0.2023337
+/-- External rounded computer check for bond dimension `512` (upper ceilings only; crossing bounds `-3/8`, `-3/4` proved in Lean). -/
+def RoundedNarrowStrip : Prop :=
+  RoundedStripCheckUpper 512 (1 / 10 ^ 11) (-0.664975) 0.396545
 
 /-- `e_0 + e_1 g` bounds the ground state energy per site in the limit of large tori: for every `ε > 0` this energy is at most
 `e_0 + e_1 g + ε (1 + g)` for all `g ≥ 0` and all `L ≥ L_0`, where `L_0` does not depend on `g`. -/
@@ -693,27 +806,8 @@ abbrev Box := (Finset.Icc (-20, -20) (21, 21) : Finset (ℤ × ℤ))
 /-- The exchange `S_c · S_d`, if both sites lie in the box, and `0` otherwise. -/
 def boxExchange (c d : ℤ × ℤ) : Op Box := if h : c ∈ Box ∧ d ∈ Box then exchange ⟨c, h.1⟩ ⟨d, h.2⟩ else 0
 
-/-- The Hamiltonian (1.1) of the box: all nearest and diagonal bonds between its sites. -/
-def boxHamiltonian (g : ℝ) : Op Box :=
-  ∑ c ∈ Box, (boxExchange c (c + (1, 0)) + boxExchange c (c + (0, 1))) +
-    (g : ℂ) • ∑ c ∈ Box, (boxExchange c (c + (1, 1)) + boxExchange c (c + (1, -1)))
-
-/-- The sum of the four bonds that belong to the site `0`, the diagonal ones times `g`. Its expectation is the energy per
-site. -/
-def siteEnergy (g : ℝ) : Op Box :=
-  boxExchange (0, 0) (1, 0) + boxExchange (0, 0) (0, 1) + (g : ℂ) • (boxExchange (0, 0) (1, 1) + boxExchange (0, 0) (1, -1))
-
-/-- The commutator `[H, B]` with the Hamiltonian of the box. -/
-def boxAd (g : ℝ) (B : Op Box) : Op Box := boxHamiltonian g * B - B * boxHamiltonian g
-
 /-- The spin `S_ℓ^z` at the site `ℓ ≥ 0`, if it lies in the box. -/
 def boxSpin (l : ℕ × ℕ) : Op Box := if h : ((l.1 : ℤ), (l.2 : ℤ)) ∈ Box then spin 2 ⟨_, h⟩ else 0
-
-/-- The local operator whose ground state expectation is the coefficient `momentCoeff` of the moment `m_n` at the harmonic
-`ℓ`: `(-1)^(ℓ_1 + ℓ_2) (ad^p S_ℓ)^* (ad^(n-p) S_0)` with `p = ⌊n/2⌋`. This holds on even tori with `L ≥ 42`, for
-`0 ≤ g ≤ 1/2`, `n ≤ 5` and `ℓ_i + ⌊n/2⌋ ≤ 20`. -/
-def momentOp (g : ℝ) (n : ℕ) (l : ℕ × ℕ) : Op Box :=
-  ((-1) ^ (l.1 + l.2) : ℂ) • (((boxAd g)^[n / 2] (boxSpin l))ᴴ * (boxAd g)^[(n + 1) / 2] (boxSpin (0, 0)))
 
 /-- The mirror `c ↦ (1 - c_1, c_2)` of the box. -/
 def boxMirror (c : Box) : Box :=
@@ -724,16 +818,6 @@ def boxMirror (c : Box) : Box :=
 def boxReflection (B : Op Box) : Op Box := fun x y =>
   (∏ i, if x i then 1 else -1) * (∏ i, if y i then 1 else -1) *
     conj (B (fun i => !x (boxMirror i)) (fun i => !y (boxMirror i)))
-
-/-- Operators whose expectation is zero by symmetry, in the ground state of every even torus with `L ≥ 42` and `0 ≤ g ≤ 1/2`.
-They are spanned by the differences `A - Aᵀ`, by the commutators with the total spin, and by the differences of two copies of
-an operator `b` on finitely many sites, where a symmetry of the lattice carries the sites `φ i` of the first copy to the sites
-`ψ i` of the second. -/
-def nullOps : Submodule ℂ (Op Box) := Submodule.span ℂ
-  ({X | ∃ A : Op Box, X = A - Aᵀ} ∪ {X | ∃ (a : Fin 3) (A : Op Box), X = totalSpin a * A - A * totalSpin a} ∪
-    {X | ∃ (n : ℕ) (b : Op (Fin n)) (φ ψ : Fin n → Box) (t : ℤ × ℤ) (e₁ e₂ : ℤˣ) (s : Bool), Function.Injective φ ∧
-      (∀ i, let c := if s then (φ i).1.swap else (φ i).1
-        (ψ i).1 = (t.1 + e₁ * c.1, t.2 + e₂ * c.2)) ∧ X = embed φ b - embed ψ b})
 
 /-- The Pauli word `W`: the product over the sites `c` of the Pauli matrix `W c`, with the identity where `W c = none`. -/
 def word (W : Box → Option (Fin 3)) : Op Box := fun x y => ∏ c, (W c).elim (1 : Matrix Bool Bool ℂ) pauli (x c) (y c)
@@ -770,19 +854,174 @@ structure DualWitness (m : ℕ) where
   /-- the residuals in Pauli words, one for each power of `g` -/
   ρ : Fin 6 → (Box → Option (Fin 3)) →₀ ℝ
 
-/-- The dual operator `z(g)` of a witness. For a witness with `IsValid`, `0 ≤ g ≤ 1/2` and even `L ≥ 42` its ground state
-expectation is nonnegative, up to the error of the energy ceiling. The numbers `-0.6679209412` and `0.4061558609` are those of
-the ceiling with slab rotations. -/
-def DualWitness.dual {m : ℕ} (W : DualWitness m) (g : ℝ) : Op Box :=
-  ∑ s : Fin 2, (g ^ (s : ℕ) : ℂ) • (∑ k, ((W.Q s k)ᴴ * W.Q s k + (W.O s k)ᴴ * boxAd g (W.O s k) + W.B s k * boxReflection (W.B s k)) +
-      boxAd g (W.S s) + (W.μ s : ℂ) • ((-0.6679209412 + 0.4061558609 * g : ℂ) • 1 - siteEnergy g)) +
-    ∑ j, patchOp j (W.A j)
-
 /-- The price integral `(2π)^(-2) ∫ λ_n(k) cos(i k_1) cos(j k_2) dk` over the outer zone, minus `(-1)^(i+j)` times the one
 with `i = j = 0`. The subtraction uses the conservation law at the momentum `(π, π)`. -/
 def OuterTable.priceIntegral {K r M : ℕ} (T : OuterTable K r M) (h : ℝ) (n i j : ℕ) : ℝ :=
   1 / (4 * Real.pi ^ 2) * ((∫ k in outerZone h, T.priceAt n k * (Real.cos (i * k.1) * Real.cos (j * k.2))) -
     (-1) ^ (i + j) * ∫ k in outerZone h, T.priceAt n k)
+
+/-- The support of a Pauli word on the box. -/
+def wordSupport (W : Box → Option (Fin 3)) : Finset Box := Finset.univ.filter fun c => W c ≠ none
+/-- A pairing of a finite set `S` of sites in `Box`: pairwise disjoint unordered pairs covering `S`. -/
+def IsPairing (S : Finset Box) (p : Finset (Sym2 Box)) : Prop :=
+  (∀ e ∈ p, ¬ e.IsDiag) ∧ (∀ e₁ ∈ p, ∀ e₂ ∈ p, e₁ ≠ e₂ → ∀ c : Box, c ∈ e₁ → c ∉ e₂) ∧ ∀ c : Box, c ∈ S ↔ ∃ e ∈ p, c ∈ e
+/-- A pairing `p` fits `W` if it pairs `wordSupport W` with equal Pauli axes on each pair. -/
+def PairingFits (W : Box → Option (Fin 3)) (p : Finset (Sym2 Box)) : Prop :=
+  IsPairing (wordSupport W) p ∧ ∀ a b : Box, s(a, b) ∈ p → W a = W b
+/-- Action of a lattice symmetry `(t, e₁, e₂, s)` on `ℤ × ℤ`. -/
+def latticeSym (t : ℤ × ℤ) (e₁ e₂ : ℤˣ) (s : Bool) (c : ℤ × ℤ) : ℤ × ℤ :=
+  let d := if s then c.swap else c; (t.1 + e₁ * d.1, t.2 + e₂ * d.2)
+/-- Two pairings in `Box` are equivalent under a lattice symmetry. -/
+def PairingEquiv (p q : Finset (Sym2 Box)) : Prop :=
+  ∃ (t : ℤ × ℤ) (e₁ e₂ : ℤˣ) (s : Bool),
+    (∀ a b : Box, s(a, b) ∈ p → ∃ a' b' : Box, a'.1 = latticeSym t e₁ e₂ s a.1 ∧ b'.1 = latticeSym t e₁ e₂ s b.1 ∧ s(a', b') ∈ q) ∧
+    (∀ a' b' : Box, s(a', b') ∈ q → ∃ a b : Box, a'.1 = latticeSym t e₁ e₂ s a.1 ∧ b'.1 = latticeSym t e₁ e₂ s b.1 ∧ s(a, b) ∈ p)
+/-- All pairings fitting a Pauli word `W`. -/
+def fittingPairings (W : Box → Option (Fin 3)) : Finset (Finset (Sym2 Box)) := by
+  classical exact (wordSupport W).sym2.powerset.filter fun p => PairingFits W p
+/-- Coefficient of the lattice-symmetry class of `p₀` in the Pauli normal form of `c`. -/
+def pauliNormalForm (c : (Box → Option (Fin 3)) →₀ ℂ) (p₀ : Finset (Sym2 Box)) : ℂ := by
+  classical exact c.sum fun W z => z * (((fittingPairings W).filter fun p => PairingEquiv p p₀).card : ℂ)
+/-- A Pauli word of arbitrary support size is omitted when at least one axis `x, y, z` occurs an odd number of times. -/
+def IsOmittedWord (W : Box → Option (Fin 3)) : Prop :=
+  ∃ a : Fin 3, Odd (Finset.univ.filter fun c : Box => W c = some a).card
+/-- Nearest-neighbor part of `boxHamiltonian g`. -/
+def boxH0 : Op Box := ∑ c ∈ Box, (boxExchange c (c + (1, 0)) + boxExchange c (c + (0, 1)))
+/-- Diagonal-bond part of `boxHamiltonian g`. -/
+def boxH1 : Op Box := ∑ c ∈ Box, (boxExchange c (c + (1, 1)) + boxExchange c (c + (1, -1)))
+/-- Nearest-neighbor part of `siteEnergy g`. -/
+def siteEnergy0 : Op Box := boxExchange (0, 0) (1, 0) + boxExchange (0, 0) (0, 1)
+/-- Diagonal-bond part of `siteEnergy g`. -/
+def siteEnergy1 : Op Box := boxExchange (0, 0) (1, 1) + boxExchange (0, 0) (1, -1)
+/-- Commutator with `boxH0`. -/
+def boxAd0 (B : Op Box) : Op Box := boxH0 * B - B * boxH0
+/-- Commutator with `boxH1`. -/
+def boxAd1 (B : Op Box) : Op Box := boxH1 * B - B * boxH1
+/-- Coefficient of `g^j` in `(boxAd g)^[k] B`. -/
+def boxAdCoeff : ℕ → ℕ → Op Box → Op Box
+  | 0, 0, B => B | 0, _ + 1, _ => 0
+  | k + 1, 0, B => boxAd0 (boxAdCoeff k 0 B)
+  | k + 1, j + 1, B => boxAd0 (boxAdCoeff k (j + 1) B) + boxAd1 (boxAdCoeff k j B)
+/-- Exact coefficient of `g^d` in `momentOp g n l`. -/
+def momentOpCoeff (n : ℕ) (l : ℕ × ℕ) (d : ℕ) : Op Box :=
+  ((-1) ^ (l.1 + l.2) : ℂ) • ∑ a ∈ Finset.range (d + 1), (boxAdCoeff (n / 2) a (boxSpin l))ᴴ * boxAdCoeff ((n + 1) / 2) (d - a) (boxSpin (0, 0))
+/-- Exact coefficient of `g^d` in `T.target h g`. -/
+def OuterTable.targetCoeff {K r M : ℕ} (T : OuterTable K r M) (h : ℝ) (d : Fin 6) : Op Box :=
+  -(T.w.sum (fun l a => (a : ℂ) • momentOpCoeff 0 l d) + T.b₂.sum (fun l a => (a : ℂ) • momentOpCoeff 2 l d) +
+      T.b₄.sum (fun l a => (a : ℂ) • momentOpCoeff 4 l d)) -
+    ∑ n ∈ ({1, 3, 5} : Finset ℕ), ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
+      ((if i = 0 then 1 else 2) * (if j = 0 then 1 else 2) * T.priceIntegral h n i j : ℂ) • momentOpCoeff n (i, j) d
+/-- Degree-0 part (in `g`) of slice `s` of `W.dual g`. -/
+def DualWitness.dualTerm0 {m : ℕ} (W : DualWitness m) (s : Fin 2) : Op Box :=
+  (∑ k, ((W.Q s k)ᴴ * W.Q s k + (W.O s k)ᴴ * boxAd0 (W.O s k) + W.B s k * boxReflection (W.B s k))) +
+    boxAd0 (W.S s) + (W.μ s : ℂ) • ((-0.6679209412 : ℂ) • 1 - siteEnergy0)
+/-- Degree-1 part (in `g`) of slice `s` of `W.dual g`. -/
+def DualWitness.dualTerm1 {m : ℕ} (W : DualWitness m) (s : Fin 2) : Op Box :=
+  (∑ k, (W.O s k)ᴴ * boxAd1 (W.O s k)) + boxAd1 (W.S s) + (W.μ s : ℂ) • ((0.4061558609 : ℂ) • 1 - siteEnergy1)
+/-- Exact coefficient of `g^d` in `W.dual g`. -/
+def DualWitness.dualCoeff {m : ℕ} (W : DualWitness m) (d : Fin 6) : Op Box :=
+  match d.1 with | 0 => W.dualTerm0 0 + ∑ j, patchOp j (W.A j) | 1 => W.dualTerm1 0 + W.dualTerm0 1 | 2 => W.dualTerm1 1 | _ => 0
+/-- Exact coefficient of `g^d` in the dual defect operator. -/
+def DualWitness.defectCoeff {m K r M : ℕ} (W : DualWitness m) (T : OuterTable K r M) (h : ℝ) (d : Fin 6) : Op Box :=
+  T.targetCoeff h d - W.dualCoeff d + (W.ρ d).sum (fun V a => (a : ℂ) • word V)
+/-- Dual witness validity stated via six finite Pauli normal-form coefficient identities (`d = 0, …, 5`): each exact
+coefficient splits into retained Pauli words of at most six sites with vanishing normal form, plus explicitly checkable
+omitted words (`IsOmittedWord`, arbitrary support size). Lean proves that this implies the operator identity modulo `nullOps`. -/
+structure DualWitness.IsValidNormalForm {m K r M : ℕ} (W : DualWitness m) (T : OuterTable K r M) (h I : ℝ) : Prop where
+  inner : ∀ s, SupportedOn {c : Box | c.1 ∈ Finset.Icc (-19, -19) (20, 20)} (W.S s) ∧
+    ∀ k, SupportedOn {c : Box | c.1 ∈ Finset.Icc (-19, -19) (20, 20)} (W.O s k)
+  left : ∀ s k, SupportedOn {c : Box | c.1.1 ≤ 0} (W.B s k)
+  multiplier : (∀ s, 0 ≤ W.μ s) ∧ W.μ 0 ≤ 1.615 ∧ W.μ 1 ≤ 4.962
+  patches : ∀ j, (W.A j).IsHermitian ∧ (∀ a, totalSpin a * W.A j = W.A j * totalSpin a) ∧ NonnegOnSector (W.A j) ((patch j).card / 2)
+  identity_normalForm : ∀ d : Fin 6, ∃ (c_ret c_omit : (Box → Option (Fin 3)) →₀ ℂ),
+    (∀ V ∈ c_ret.support, (wordSupport V).card ≤ 6) ∧ (∀ V ∈ c_omit.support, IsOmittedWord V) ∧
+    W.defectCoeff T h d = c_ret.sum (fun V z => z • word V) + c_omit.sum (fun V z => z • word V) ∧ ∀ p₀, pauliNormalForm c_ret p₀ = 0
+  residual : charge (W.ρ 0) ≤ -(0.0001242716 + I) ∧ charge (W.ρ 1) ≤ 2.196078 ∧ charge (W.ρ 2) ≤ 28.792174 ∧
+    charge (W.ρ 3) ≤ 5.447308 ∧ charge (W.ρ 4) ≤ 1.384304 ∧ charge (W.ρ 5) ≤ 0.134373
+/-- External coupled computer check of Section 5.3: outer table (`22` knots, `11` distances, `192` grid intervals, `h = 2^(-17)`,
+`I ≤ 0.018905342`) and dual witness passing the six finite Pauli normal-form coefficient identities. -/
+def NormalFormCoupledWitness : Prop :=
+  ∃ (T : OuterTable 22 11 192) (m : ℕ) (W : DualWitness m),
+    T.IsValid (1 / 2 ^ 17) 0.018905342 0 ∧ W.IsValidNormalForm T (1 / 2 ^ 17) 0.018905342
+
+end FiniteData
+
+/-- The lower limit of `m_x^2(g; L)` over the even tori is greater than `c`, and the one of the full order parameter
+`m_Néel^2(g; L)` is greater than `3 c`. -/
+def NeelOrderAbove (g c : ℝ) : Prop :=
+  ∃ c' > c, ∀ᶠ t in Filter.atTop, c' ≤ magnetizationSq (side t) g ∧ 3 * c' ≤ neelSq (side t) g
+
+/-! ## Internal intermediate exact predicates (used by library proofs only; derived from the rounded and normal-form checks) -/
+section InternalIntermediate
+
+/-- The product of the `24` tensors of a cell for the spins `s`: up the first column, then up the second one. -/
+def cellTensor {D : ℕ} (B : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (s : Conf (Fin 24)) : Matrix (Fin D) (Fin D) ℂ :=
+  (List.ofFn fun i => B i (s i)).prod
+
+/-- Two independent strips on the window. -/
+def stripState {D : ℕ} (B : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (p : Fin D → ℝ) : Op Window := fun s t =>
+  ∏ k : Fin 2, (diagonal (fun a => (p a : ℂ)) * cellTensor B (s ∘ windowSite k 0) * cellTensor B (s ∘ windowSite k 1) *
+    (cellTensor B (t ∘ windowSite k 1))ᴴ * (cellTensor B (t ∘ windowSite k 0))ᴴ).trace
+
+/-- The product of the two seam gates of the window. -/
+def seamGates (G : Op (Fin 2 × Fin 4)) : Op Window :=
+  embed (fun q => (Fin.ofNat 4 q.1, Fin.ofNat 24 (10 + q.2))) G *
+    embed (fun q => (Fin.ofNat 4 (2 + q.1), Fin.ofNat 24 (10 + q.2))) G
+
+/-- The energy `Re Tr(ρ S_u · S_v)` of the bond between `u = (X, h)` and `v = (X', h')` in the window. -/
+def bondEnergy (ρ : Op Window) (X h X' h' : ℕ) : ℝ :=
+  (ρ * exchange (Fin.ofNat 4 X, Fin.ofNat 24 h) (Fin.ofNat 4 X', Fin.ofNat 24 h')).trace.re
+
+/-- Exact normalized strip certificate (proved from `RoundedStripCheck` / `RoundedStripCheckUpper` in `Strip/RoundedCert.lean`). -/
+def StripCertificate (D : ℕ) (δ r₀ r₁ c₀ c₁ : ℝ) : Prop :=
+  ∃ (B : Fin 24 → Bool → Matrix (Fin D) (Fin D) ℂ) (p : Fin 24 → Fin D → ℝ) (ε : Fin 24 → ℝ) (G : Op (Fin 2 × Fin 4)),
+    (∀ i, ∑ s, B i s * (B i s)ᴴ = 1) ∧ (∀ i a, 0 ≤ p i a) ∧ (∀ i, ∑ a, p i a = 1) ∧
+    (∀ i, TraceNormLE ((∑ s, (B i s)ᴴ * diagonal (fun a => (p i a : ℂ)) * B i s) - diagonal (fun a => (p (i + 1) a : ℂ))) (ε i)) ∧
+    ∑ i, ε i ≤ δ ∧ Gᴴ * G = 1 ∧
+    let ρ := seamGates G * stripState B (p 0) * (seamGates G)ᴴ
+    (1 / 24 : ℝ) * ∑ X ∈ range 2, ∑ h ∈ Ico 6 18, (bondEnergy ρ X h (X + 1) h + bondEnergy ρ X h X (h + 1)) ≤ r₀ ∧
+    (1 / 24 : ℝ) * ∑ X ∈ range 2, ∑ h ∈ Ico 6 18,
+      (bondEnergy ρ X h (X + 1) (h + 1) + bondEnergy ρ X h (X + 1) (h - 1)) ≤ r₁ ∧
+    c₀ ≤ (1 / 24 : ℝ) * ∑ h ∈ Ico 6 18, bondEnergy ρ 1 h 2 h ∧
+    c₁ ≤ (1 / 24 : ℝ) * ∑ h ∈ Ico 6 18, (bondEnergy ρ 1 h 2 (h + 1) + bondEnergy ρ 1 h 2 (h - 1))
+
+/-- Exact normalized rotated strip predicate (derived from `RoundedRotatedStrip`). -/
+def RotatedStrip : Prop := StripCertificate 3072 (2.9884 / 10 ^ 13) (-0.66792131094) 0.40615589532 (-0.16630376) 0.2023337
+
+/-- Exact normalized averaged strip predicate (derived from `RoundedRotatedStrip`). -/
+def AveragedStrip : Prop := StripCertificate 3072 (6 / 10 ^ 11) (-0.6679213) 0.406155896 (-3 / 8) (-3 / 4)
+
+/-- Exact normalized narrow strip predicate (derived from `RoundedNarrowStrip`). -/
+def NarrowStrip : Prop := StripCertificate 512 (1 / 10 ^ 11) (-0.664975) 0.396545 (-3 / 8) (-3 / 4)
+
+/-- The Hamiltonian (1.1) of the box: all nearest and diagonal bonds between its sites. -/
+def boxHamiltonian (g : ℝ) : Op Box :=
+  ∑ c ∈ Box, (boxExchange c (c + (1, 0)) + boxExchange c (c + (0, 1))) +
+    (g : ℂ) • ∑ c ∈ Box, (boxExchange c (c + (1, 1)) + boxExchange c (c + (1, -1)))
+
+/-- The sum of the four bonds that belong to the site `0`, the diagonal ones times `g`. -/
+def siteEnergy (g : ℝ) : Op Box :=
+  boxExchange (0, 0) (1, 0) + boxExchange (0, 0) (0, 1) + (g : ℂ) • (boxExchange (0, 0) (1, 1) + boxExchange (0, 0) (1, -1))
+
+/-- The commutator `[H, B]` with the Hamiltonian of the box. -/
+def boxAd (g : ℝ) (B : Op Box) : Op Box := boxHamiltonian g * B - B * boxHamiltonian g
+
+/-- Local operator whose ground state expectation is `momentCoeff` of `m_n` at harmonic `ℓ`. -/
+def momentOp (g : ℝ) (n : ℕ) (l : ℕ × ℕ) : Op Box :=
+  ((-1) ^ (l.1 + l.2) : ℂ) • (((boxAd g)^[n / 2] (boxSpin l))ᴴ * (boxAd g)^[(n + 1) / 2] (boxSpin (0, 0)))
+
+/-- Operators whose expectation is zero by symmetry in the ground state of every even torus with `L ≥ 42` and `0 ≤ g ≤ 1/2`. -/
+def nullOps : Submodule ℂ (Op Box) := Submodule.span ℂ
+  ({X | ∃ A : Op Box, X = A - Aᵀ} ∪ {X | ∃ (a : Fin 3) (A : Op Box), X = totalSpin a * A - A * totalSpin a} ∪
+    {X | ∃ (n : ℕ) (b : Op (Fin n)) (φ ψ : Fin n → Box) (t : ℤ × ℤ) (e₁ e₂ : ℤˣ) (s : Bool), Function.Injective φ ∧
+      (∀ i, let c := if s then (φ i).1.swap else (φ i).1
+        (ψ i).1 = (t.1 + e₁ * c.1, t.2 + e₂ * c.2)) ∧ X = embed φ b - embed ψ b})
+
+/-- The dual operator `z(g)` of a witness. -/
+def DualWitness.dual {m : ℕ} (W : DualWitness m) (g : ℝ) : Op Box :=
+  ∑ s : Fin 2, (g ^ (s : ℕ) : ℂ) • (∑ k, ((W.Q s k)ᴴ * W.Q s k + (W.O s k)ᴴ * boxAd g (W.O s k) + W.B s k * boxReflection (W.B s k)) +
+      boxAd g (W.S s) + (W.μ s : ℂ) • ((-0.6679209412 + 0.4061558609 * g : ℂ) • 1 - siteEnergy g)) +
+    ∑ j, patchOp j (W.A j)
 
 /-- The local operator whose expectation is the part of the limit of (3.7) for `L → ∞` that is linear in the moments. -/
 def OuterTable.target {K r M : ℕ} (T : OuterTable K r M) (h g : ℝ) : Op Box :=
@@ -791,16 +1030,7 @@ def OuterTable.target {K r M : ℕ} (T : OuterTable K r M) (h g : ℝ) : Op Box 
     ∑ n ∈ {1, 3, 5}, ∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1),
       ((if i = 0 then 1 else 2) * (if j = 0 then 1 else 2) * T.priceIntegral h n i j : ℂ) • momentOp g n (i, j)
 
-/-- The checks of the dual witness for the outer table `T`. The operators `O` and `S` leave the border of the box free, and
-the `B` live on the left of the mirror. The patch operators commute with the total spin and are nonnegative in the sector with
-half of the spins up (`4` of `9` for the `3 × 3` patch). `identity` is an identity of polynomials in `g` of degree `5`, so it
-is one identity for each power of `g`. `multiplier` says that the multipliers are nonnegative and bounds them. `residual`
-bounds the charges.
-
-The program compares normal forms in place of operators: it replaces a Pauli word by the set of the pairings of its sites with
-equal axes, up to the symmetries of the lattice, and it encloses the price integrals with interval arithmetic. That two
-operators with the same normal form, made of words with at most six sites, differ by a member of `nullOps` is proved in the
-notes of the package, it is not a part of the Lean proof. -/
+/-- Intermediate operator-form dual witness validity modulo `nullOps` (proved from `DualWitness.IsValidNormalForm`). -/
 structure DualWitness.IsValid {m K r M : ℕ} (W : DualWitness m) (T : OuterTable K r M) (h I : ℝ) : Prop where
   inner : ∀ s, SupportedOn {c : Box | c.1 ∈ Finset.Icc (-19, -19) (20, 20)} (W.S s) ∧
     ∀ k, SupportedOn {c : Box | c.1 ∈ Finset.Icc (-19, -19) (20, 20)} (W.O s k)
@@ -812,18 +1042,11 @@ structure DualWitness.IsValid {m K r M : ℕ} (W : DualWitness m) (T : OuterTabl
   residual : charge (W.ρ 0) ≤ -(0.0001242716 + I) ∧ charge (W.ρ 1) ≤ 2.196078 ∧ charge (W.ρ 2) ≤ 28.792174 ∧
     charge (W.ρ 3) ≤ 5.447308 ∧ charge (W.ρ 4) ≤ 1.384304 ∧ charge (W.ρ 5) ≤ 0.134373
 
-/-- The coupled computer check of Section 5.3: an outer table with `22` knots, `11` distances and `192` grid intervals, with
-the central square of half side `2^(-17) π` and an inverse-stiffness integral of at most `0.018905342`, and a dual witness for
-it. -/
+/-- Intermediate operator-form coupled witness (proved from `NormalFormCoupledWitness`). -/
 def CoupledWitness : Prop :=
   ∃ (T : OuterTable 22 11 192) (m : ℕ) (W : DualWitness m),
     T.IsValid (1 / 2 ^ 17) 0.018905342 0 ∧ W.IsValid T (1 / 2 ^ 17) 0.018905342
 
-end FiniteData
-
-/-- The lower limit of `m_x^2(g; L)` over the even tori is greater than `c`, and the one of the full order parameter
-`m_Néel^2(g; L)` is greater than `3 c`. -/
-def NeelOrderAbove (g c : ℝ) : Prop :=
-  ∃ c' > c, ∀ᶠ t in Filter.atTop, c' ≤ magnetizationSq (side t) g ∧ 3 * c' ≤ neelSq (side t) g
+end InternalIntermediate
 
 end J1J2NeelLRO

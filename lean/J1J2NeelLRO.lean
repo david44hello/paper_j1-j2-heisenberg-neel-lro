@@ -1,8 +1,9 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
 public import J1J2NeelLRO.Defs
 public import J1J2NeelLRO.MainTheorems
+public import J1J2NeelLRO.CheckBridges
 public import J1J2NeelLRO.Main.T1Coefficient
 public import J1J2NeelLRO.Main.T1Domination
 public import J1J2NeelLRO.Main.T1Infrared
@@ -51,10 +52,13 @@ public import J1J2NeelLRO.Strip.Blocks
 public import J1J2NeelLRO.Strip.Ceiling
 public import J1J2NeelLRO.Strip.Cell
 public import J1J2NeelLRO.Strip.Chain
+public import J1J2NeelLRO.Strip.ContractionError
 public import J1J2NeelLRO.Strip.Drift
 public import J1J2NeelLRO.Strip.Exchange
 public import J1J2NeelLRO.Strip.Gates
+public import J1J2NeelLRO.Strip.MatrixNorms
 public import J1J2NeelLRO.Strip.Patch
+public import J1J2NeelLRO.Strip.RoundedCert
 public import J1J2NeelLRO.Strip.Slab
 public import J1J2NeelLRO.Strip.Torus
 public import J1J2NeelLRO.Witness.Box
@@ -63,9 +67,11 @@ public import J1J2NeelLRO.Witness.Grid
 public import J1J2NeelLRO.Witness.Kernel
 public import J1J2NeelLRO.Witness.Limit
 public import J1J2NeelLRO.Witness.Moments
+public import J1J2NeelLRO.Witness.NormalForm
 public import J1J2NeelLRO.Witness.Null
 public import J1J2NeelLRO.Witness.Positive
 public import J1J2NeelLRO.Witness.Singlet
 public import J1J2NeelLRO.Witness.Slope
+public import J1J2NeelLRO.Witness.SpinInvariants
 public import J1J2NeelLRO.Witness.Square
 public import J1J2NeelLRO.Witness.Table

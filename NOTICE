@@ -1,1 +1,14 @@
-Copyright (C) Dave Goel 2026--now.
+Earlier release files retaining Apache-2.0
+
+Copyright (C) Dave Goel 2026–now. The files in this repository that remain byte-for-byte identical to the
+earlier public Apache-2.0 release at commit 85d24e25 (https://github.com/david44hello/paper_j1-j2-heisenberg-neel-lro/tree/85d24e25)
+retain their original Apache-2.0 license, including:
+- lean/J1J2NeelLRO/Main/*
+- lean/J1J2NeelLRO/Signs/*
+- lean/J1J2NeelLRO/Spin/*
+- lean/J1J2NeelLRO/Strip/{Blocks,Ceiling,Cell,Chain,Drift,Exchange,Gates,Patch,Slab,Torus}.lean
+- lean/J1J2NeelLRO/Witness/{Box,Dual,Grid,Kernel,Limit,Moments,Null,Positive,Singlet,Slope,Square,Table}.lean
+- lean/RegistrySolution.lean, lean/PrintAxioms.lean, lean/AUDIT.md, lean/comparator.json, lean/lakefile.toml, lean/lake-manifest.json, lean/lean-toolchain, lean/scripts/*, lean/checks/logs/*
+
+The full original terms for those retained files are in LICENSE-APACHE.
+Earlier published versions (at commit 85d24e25) of files modified in later revisions (`lean/J1J2NeelLRO.lean`, `lean/J1J2NeelLRO/Defs.lean`, `lean/J1J2NeelLRO/MainTheorems.lean`, `lean/RegistryChallenge.lean`, and documentation) keep their original Apache-2.0 grant as published at 85d24e25; new files (`lean/J1J2NeelLRO/CheckBridges.lean`, `lean/J1J2NeelLRO/Strip/{ContractionError,MatrixNorms,RoundedCert}.lean`, `lean/J1J2NeelLRO/Witness/{NormalForm,SpinInvariants}.lean`, `lean/PrintAxiomsReturn.lean`) and modified portions in this revision are governed by LICENSE (All rights reserved).

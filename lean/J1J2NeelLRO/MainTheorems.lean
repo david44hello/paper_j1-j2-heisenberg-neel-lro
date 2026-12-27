@@ -1,4 +1,4 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
 public import J1J2NeelLRO.Main.T1Coefficient
@@ -20,13 +20,17 @@ public import J1J2NeelLRO.Main.T3Ground
 public import J1J2NeelLRO.Main.T3NearLinear
 public import J1J2NeelLRO.Main.T3Strict
 public import J1J2NeelLRO.Main.T4Neel
+public import J1J2NeelLRO.Strip.RoundedCert
+public import J1J2NeelLRO.Witness.NormalForm
 
 /-!
 # The main theorems, in the order of the paper
 
 Each theorem is stated here in full, as in `RegistryChallenge.lean`. Its proof has the same name with the ending `_proof` and stands in the
-folder `Main`, for the energy ceilings in `Strip/Ceiling.lean`. Two large computer checks are hypotheses about finite data: `RotatedStrip`, `AveragedStrip` and `NarrowStrip`
-for the energy ceilings, and `CoupledWitness` for Theorem 1.4.
+folder `Main`, for the energy ceilings in `Strip/Ceiling.lean` (combined with `Strip/RoundedCert.lean` and `Witness/NormalForm.lean` for
+the three theorems that take finite external computer checks). Three finite external computer checks enter as hypotheses:
+`RoundedRotatedStrip` and `RoundedNarrowStrip` for the energy ceilings and Theorem 1.3 (3), and `RoundedRotatedStrip` with
+`NormalFormCoupledWitness` for Theorem 1.4.
 -/
 
 public section
@@ -316,16 +320,19 @@ section Theorem3Diagonal
 open Matrix Finset
 open scoped ComplexOrder
 
-/-- **The energy ceilings (Table 2 and Section 4.2).** The finite data of the strip states imply the three upper bounds
-`e_0 + e_1 g` of the ground state energy per site in the limit of large tori, for all `g ≥ 0`, in the sense of
-`IsEnergyCeiling`: up to an error `ε (1 + g)` on all tori with `L ≥ L_0(ε)`, not only on even ones. Computer programs have
-checked the data, as described at `StripCertificate`. Lean proves what follows from them: the tiling of the torus with patches
-of strips, the drift along the strips, and the energy lost at the ends. -/
+/-- **The energy ceilings (Table 2 and Section 4.2).** The external rounded strip checks (`RoundedRotatedStrip` for bond
+dimension `3072` and `RoundedNarrowStrip` for bond dimension `512`) imply the three upper bounds `e_0 + e_1 g` of the ground
+state energy per site in the limit of large tori, for all `g ≥ 0`, in the sense of `IsEnergyCeiling`: up to an error
+`ε (1 + g)` on all tori with `L ≥ L_0(ε)`, not only on even ones. External programs supply the rounded tensors,
+probabilities, seam gate, drift bounds, and rounded bond evaluations. Lean proves the polar normalization, rounding-error
+propagation, universal `-3/8` and `-3/4` crossing bounds for `512`, and the tiling of the torus with patches of strips. -/
 theorem theorem_energy_ceilings :
-    (RotatedStrip → IsEnergyCeiling (-0.6679209412) 0.4061558609) ∧
-    (AveragedStrip → IsEnergyCeiling (-0.6679122292) 0.4061696555) ∧
-    (NarrowStrip → IsEnergyCeiling (-0.6649709172) 0.3965521250) := 
-  theorem_energy_ceilings_proof
+    (RoundedRotatedStrip → IsEnergyCeiling (-0.6679209412) 0.4061558609) ∧
+    (RoundedRotatedStrip → IsEnergyCeiling (-0.6679122292) 0.4061696555) ∧
+    (RoundedNarrowStrip → IsEnergyCeiling (-0.6649709172) 0.3965521250) :=
+  ⟨fun h => theorem_energy_ceilings_proof.1 (rotatedStrip_of_rounded h),
+   fun h => theorem_energy_ceilings_proof.2.1 (averagedStrip_of_rounded h),
+   fun h => theorem_energy_ceilings_proof.2.2 (narrowStrip_of_rounded h)⟩
 
 /-- **The operator of the `3 × 3` patch.** `K' ≥ -0.531764`. On every even torus with `L ≥ 4` the translates of `K'` add up to
 the Hamiltonian with the diagonal coupling `h' = 73/128 + 2842/2^20`. So `-0.531764` is a lower bound of its energy per site.
@@ -337,19 +344,20 @@ theorem theorem_3_by_3_anchor :
         hamiltonian L (73 / 128 + 2842 / 2 ^ 20) := 
   theorem_3_by_3_anchor_proof
 
-/-- **Theorem 1.3 (3).** Two computer checks enter as hypotheses about finite data: the strip data of bond dimension `512` and
-`3072`. Then the correlation `⟨S_0^x S_(1,1)^x⟩` of the ground state is greater than `1/1500` for all `0 ≤ g ≤ 1/3` and
-greater than `1/30` for all `0 ≤ g ≤ 0.1045` on all large even tori, with a margin that does not depend on `L` or `g`. So the
-strict bounds hold in every limit of large tori. On `0 ≤ g ≤ 0.10` the excess `δ` of the energy per site over the ground state
-of the unfrustrated Hamiltonian is at most `0.2981 g`. -/
-theorem theorem_1_3_diagonal_ferromagnetism (h512 : NarrowStrip) (h3072 : RotatedStrip) :
+/-- **Theorem 1.3 (3).** Two external rounded strip checks enter as hypotheses about finite data: `RoundedNarrowStrip` (bond
+dimension `512`, upper bounds only) and `RoundedRotatedStrip` (bond dimension `3072`). Then the correlation
+`⟨S_0^x S_(1,1)^x⟩` of the ground state is greater than `1/1500` for all `0 ≤ g ≤ 1/3` and greater than `1/30` for all
+`0 ≤ g ≤ 0.1045` on all large even tori, with a margin that does not depend on `L` or `g`. So the strict bounds hold in
+every limit of large tori. On `0 ≤ g ≤ 0.10` the excess `δ` of the energy per site over the ground state of the unfrustrated
+Hamiltonian is at most `0.2981 g`. -/
+theorem theorem_1_3_diagonal_ferromagnetism (h512 : RoundedNarrowStrip) (h3072 : RoundedRotatedStrip) :
     (∃ c > (1 / 1500 : ℝ), ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L → ∀ g : ℝ, 0 ≤ g → g ≤ 1 / 3 →
       c ≤ (groundMean (hamiltonian L g) (spin 0 (0, 0) * spin 0 (1, 1))).re) ∧
     (∃ c > (1 / 30 : ℝ), ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L → ∀ g : ℝ, 0 ≤ g → g ≤ 0.1045 →
       c ≤ (groundMean (hamiltonian L g) (spin 0 (0, 0) * spin 0 (1, 1))).re) ∧
     (∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L → ∀ g : ℝ, 0 ≤ g → g ≤ 0.10 →
-      energyDefect (groundState L g) ≤ 0.2981 * g) := 
-  theorem_1_3_diagonal_ferromagnetism_proof h512 h3072
+      energyDefect (groundState L g) ≤ 0.2981 * g) :=
+  theorem_1_3_diagonal_ferromagnetism_proof (narrowStrip_of_rounded h512) (rotatedStrip_of_rounded h3072)
 
 end Theorem3Diagonal
 
@@ -358,20 +366,22 @@ end Theorem3Diagonal
 section Theorem4
 open Filter
 
-/-- **Theorem 1.4.** Two computer checks enter as hypotheses about finite data: the coupled outer table and dual witness, and
-the data of the strip states. Then the ground states on large even tori have Néel long-range order, with the lower bounds of
-Table 3. With the strip data for slab rotations (`RotatedStrip`) this holds for `0 ≤ g ≤ 54/1000000`, with better bounds for
-`g ≤ 1/50000`, `g ≤ 1/25000` and `g ≤ 1/20000`. With the weaker data of the ordinary average (`AveragedStrip`) it holds for
-`0 ≤ g ≤ 47/1000000`, with better bounds for `g ≤ 1/50000` and `g ≤ 1/25000`. No assumption about signs of the ground state
-enters. -/
-theorem theorem_1_4_neel_order (hW : CoupledWitness) :
-    (RotatedStrip → ∀ g : ℝ, 0 ≤ g →
+/-- **Theorem 1.4.** Two external computer checks enter as hypotheses about finite data: the coupled outer table and
+six-coefficient Pauli normal-form dual witness (`NormalFormCoupledWitness`), and the rounded `D = 3072` strip check
+(`RoundedRotatedStrip`). Lean proves the polar normalization, rounding-error propagation, Pauli normal-form reduction to
+`nullOps` (including omitted words of arbitrary support size), and all continuum and finite-torus arguments leading to the
+lower bounds of Table 3: for the rotated rows `0 ≤ g ≤ 54/1000000` (with better bounds for `g ≤ 1/50000`, `1/25000`,
+`1/20000`) and for the averaged rows `0 ≤ g ≤ 47/1000000` (with better bounds for `g ≤ 1/50000`, `1/25000`). No assumption
+about signs of the ground state enters. -/
+theorem theorem_1_4_neel_order (hW : NormalFormCoupledWitness) (h3072 : RoundedRotatedStrip) :
+    (∀ g : ℝ, 0 ≤ g →
       (g ≤ 1 / 50000 → NeelOrderAbove g (7.6554 / 10 ^ 5)) ∧ (g ≤ 1 / 25000 → NeelOrderAbove g (3.1841 / 10 ^ 5)) ∧
       (g ≤ 1 / 20000 → NeelOrderAbove g (9.476 / 10 ^ 6)) ∧ (g ≤ 54 / 1000000 → NeelOrderAbove g (5.29 / 10 ^ 7))) ∧
-    (AveragedStrip → ∀ g : ℝ, 0 ≤ g →
+    (∀ g : ℝ, 0 ≤ g →
       (g ≤ 1 / 50000 → NeelOrderAbove g (6.2482 / 10 ^ 5)) ∧ (g ≤ 1 / 25000 → NeelOrderAbove g (1.7769 / 10 ^ 5)) ∧
-      (g ≤ 47 / 1000000 → NeelOrderAbove g (2.11 / 10 ^ 6))) := 
-  theorem_1_4_neel_order_proof hW
+      (g ≤ 47 / 1000000 → NeelOrderAbove g (2.11 / 10 ^ 6))) :=
+  ⟨(theorem_1_4_neel_order_proof (coupledWitness_of_normalForm hW)).1 (rotatedStrip_of_rounded h3072),
+   (theorem_1_4_neel_order_proof (coupledWitness_of_normalForm hW)).2 (averagedStrip_of_rounded h3072)⟩
 
 end Theorem4
 
