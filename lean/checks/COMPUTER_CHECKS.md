@@ -1,6 +1,6 @@
 # The two computer checks, and the way from the programs to the Lean hypotheses
 
-Four hypotheses of the Lean theorems are statements about finite data. Programs have checked them, and Lean does not repeat these checks.
+Four hypotheses of the Lean theorems are statements about finite data. They rely on the program output and the two arguments in Parts 2 and 3. Lean assumes the resulting statements.
 
 | Hypothesis in Lean | What it says | Used in |
 | --- | --- | --- |

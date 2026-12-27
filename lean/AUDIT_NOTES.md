@@ -2,7 +2,7 @@
 
 ## Hypotheses
 
-No published result is a hypothesis, and no step of the proofs in the paper. Two large computer checks of the paper are hypotheses about finite data. [checks/COMPUTER_CHECKS.md](checks/COMPUTER_CHECKS.md) describes them. They are ordinary hypotheses of the theorems that use them, and there are no axioms besides Lean's three. All other hypotheses are conditions on the objects.
+The computer checks and two arguments outside Lean supply four hypotheses about finite data. The energy ceilings and Theorems 1.3(3) and 1.4 use the rounding estimate for strip tensors. Theorem 1.4 also uses the passage from Pauli-word normal forms to the operator identity in `DualWitness.IsValid`. See [the two arguments](checks/COMPUTER_CHECKS.md), Parts 2 and 3. The hypotheses add no custom axioms.
 
 - `NarrowStrip`, `RotatedStrip` and `AveragedStrip` say that tensors with certain properties exist. `StripCertificate` lists the properties: normalized tensors, probability vectors on the bonds that are carried into each other up to a small error, a unitary seam gate, and bounds of the bond energies in one cell and between two cells. They do not mention a large torus or a ground state. Lean proves the way from there to the energy ceilings.
 - `CoupledWitness` says that an outer table and a dual witness exist that pass the tests `OuterTable.IsValid` and `DualWitness.IsValid`. The tests are inequalities and identities between explicit finite objects: polynomials in one variable, matrices, operators on a box of $42 \times 42$ sites, and integrals of explicit functions. They do not mention a ground state or the limit of large tori.

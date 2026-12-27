@@ -4,9 +4,9 @@ This guide explains what the Lean files prove about *Néel Long-Range Order and 
 
 ## The short version
 
-1. Theorems 1.1, 1.2, 1.3 and 1.4 are proved. Together with the energy ceilings of Section 5.1 and the operator of Section 4.2 they are twenty theorems in Lean.
-2. No published result and no step of the proofs in the paper is a hypothesis. Two large computer checks of the paper are hypotheses about finite data. The next section names them.
-3. To trust the result you need to read two files. `RegistryChallenge.lean` has all definitions and the twenty statements, and it imports Mathlib only. [checks/COMPUTER_CHECKS.md](checks/COMPUTER_CHECKS.md) explains the computer checks. Lean checks the rest.
+1. This partial formalization covers the versions of Theorems 1.1–1.4 described below. Together with the energy ceilings of Section 5.1 and the operator of Section 4.2 they are twenty theorems in Lean.
+2. The energy ceilings and Theorems 1.3(3) and 1.4 take the strip estimates as inputs, including the passage from rounded to exactly normalized tensors. Theorem 1.4 also takes the coupled witness as given, including the operator identity obtained from Pauli-word normal forms.
+3. To trust the result you need to read two files. `RegistryChallenge.lean` has all definitions and the twenty statements, and it imports Mathlib only. [checks/COMPUTER_CHECKS.md](checks/COMPUTER_CHECKS.md) explains the computer checks and gives both arguments outside Lean.
 
 ## The hypotheses about finite data
 
@@ -17,7 +17,7 @@ This guide explains what the Lean files prove about *Néel Long-Range Order and 
 | `AveragedStrip` | A weaker form of `RotatedStrip` | `theorem_energy_ceilings`, the second part of `theorem_1_4_neel_order` |
 | `CoupledWitness` | There is an outer table that passes the tests `OuterTable.IsValid`, and a dual witness for it that passes the tests `DualWitness.IsValid` | `theorem_1_4_neel_order` |
 
-- They say that certain finite data exist. The data are public, and programs have checked them. Lean does not repeat these checks.
+- They say that certain finite data exist. The data are public. The program output and the two arguments below supply the hypotheses used in Lean.
 - Two arguments on paper connect the output of the programs with the exact words of the hypotheses: an error estimate, because the programs round, and a lemma on normal forms of Pauli words. Both are in [checks/COMPUTER_CHECKS.md](checks/COMPUTER_CHECKS.md), with a table of all numbers.
 - `CoupledWitness` also contains one integral, the inverse-stiffness integral $I$ of the prices at $g = 0$, which the program encloses with interval arithmetic, and the price integrals in `OuterTable.priceIntegral`.
 - The third computer check in the paper, the bound of the operator $K'$ on the $3 \times 3$ patch, is proved in Lean.

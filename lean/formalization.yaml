@@ -38,10 +38,10 @@ project:
     lower bound -0.531764 of the operator of a 3 x 3 patch. Two large computer checks of the paper
     are hypotheses about finite data, and Lean does not repeat them: matrix product tensors of bond
     dimension 512 and 3072 (NarrowStrip, RotatedStrip, AveragedStrip), and an outer table with a
-    dual witness (CoupledWitness). Two arguments on paper, an error estimate for rounded tensors and
-    a lemma on normal forms of Pauli words, connect the output of the programs with these
-    hypotheses. They are in checks/COMPUTER_CHECKS.md. Only the energy bounds, Theorem 1.3 (3) and
-    Theorem 1.4 use them. No published result and no step of the proofs in the paper is assumed.
+    dual witness (CoupledWitness). Two arguments outside Lean connect program output to the
+    hypotheses. The energy ceilings, Theorem 1.3 (3) and Theorem 1.4 use the error estimate for
+    exactly normalizing rounded strip tensors. Theorem 1.4 also uses the lemma on Pauli-word
+    normal forms for the operator identity. See checks/COMPUTER_CHECKS.md, Parts 2 and 3.
   authors: [Dave Goel]
   license: Apache-2.0
   responsible_maintainers: [Dave Goel]
@@ -122,7 +122,7 @@ summary:
     staggered magnetization squared from any certificate of a finite kind for a central square of
     half side pi h with 0 < h < 1, on tori of side L >= 2r, where s, alpha_0 and r are numbers of
     the certificate; and bounds that keep the local signs of Marshall, averaged over the translates,
-    in every state of low energy at g = 0. Given two computer checks, stated as hypotheses about
+    in every state of low energy at g = 0. Given the results of two computer checks and the arguments connecting them to the
     finite data: Néel long-range order of the ground states for 0 <= g <= 54/1000000, and positive
     correlations of diagonal neighbors for 0 <= g <= 1/3 on all large even tori. Lean proves all
     steps from the finite data to these theorems.
@@ -133,8 +133,8 @@ status:
     two computer checks are hypotheses and are not repeated in Lean. NarrowStrip, RotatedStrip and
     AveragedStrip are hypotheses of theorem_energy_ceilings and, the first two, of
     theorem_1_3_diagonal_ferromagnetism. CoupledWitness and RotatedStrip, or AveragedStrip for the
-    second part, are hypotheses of theorem_1_4_neel_order. Programs of the paper have checked them.
-    Two arguments on paper connect the output of the programs with the hypotheses: an error estimate
+    second part, are hypotheses of theorem_1_4_neel_order. Lean takes these inputs as given.
+    Two arguments outside Lean connect the output of the programs with the hypotheses: an error estimate
     for rounded tensors, and a lemma on normal forms of Pauli words. Both are in
     checks/COMPUTER_CHECKS.md with the output of the programs. RegistryChallenge.lean has twenty
     open proofs, one for each compared theorem. No other file has open proofs. Not formalized:
@@ -309,7 +309,7 @@ alignment:
     status: proved
     note: >-
       Given the strip data of bond dimension 3072 or 512 (RotatedStrip, AveragedStrip, NarrowStrip),
-      which computer programs have checked. Lean proves from these finite data the three ceilings in
+      obtained from the program output and the rounding estimate. Lean proves from these finite data the three ceilings in
       the limit of large tori: for every epsilon > 0 the energy per site is at most e_0 + e_1 g +
       epsilon (1 + g) for all g >= 0 and all large L.
   - source: "Section 4.2, the operator K' of the 3 x 3 patch"
@@ -325,8 +325,8 @@ alignment:
     module: RegistryChallenge
     status: proved
     note: >-
-      Given the strip data of bond dimension 512 and 3072 (NarrowStrip, RotatedStrip), which
-      computer programs have checked. On all large even tori the correlation is above 1/1500 for 0
+      Given the strip data of bond dimension 512 and 3072 (NarrowStrip, RotatedStrip), obtained from
+      the program output and the rounding estimate. On all large even tori the correlation is above 1/1500 for 0
       <= g <= 1/3 and above 1/30 for 0 <= g <= 0.1045, with a margin that does not depend on L or g.
       The energy defect is at most 0.2981 g for 0 <= g <= 0.10.
   - source: "Theorem 1.4"
@@ -335,8 +335,8 @@ alignment:
     status: proved
     note: >-
       Given the coupled outer table and dual witness (CoupledWitness) and the strip data of bond
-      dimension 3072 (RotatedStrip, or AveragedStrip for the second part), which computer programs
-      have checked. The lower limit of m_x^2 over the even tori is above the bound of Table 3, and
+      dimension 3072 (RotatedStrip, or AveragedStrip for the second part), obtained from the program output,
+      the rounding estimate and the argument on Pauli-word normal forms. The lower limit of m_x^2 over the even tori is above the bound of Table 3, and
       the one of the full order parameter above three times this bound: with RotatedStrip for 0 <= g
       up to 1/50000, 1/25000, 1/20000 and 54/1000000, with AveragedStrip up to 1/50000, 1/25000 and
       47/1000000.
