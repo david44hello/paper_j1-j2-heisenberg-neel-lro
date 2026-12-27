@@ -1,7 +1,7 @@
 <!-- LIVE-LINKS-START -->
 **Checked by two separate proof checkers: Lean 4 and nanoda. Statements compared with Comparator.**
 
-**Partial formalization.** Twenty compared theorems covering Theorems 1.1 to 1.4, the energy ceilings of Table 2 and Section 4.2, and the 3 x 3 patch operator are proved (17 unconditionally; 3 proved given three named external computer checks listed below, passed as theorem inputs and not formalized in Lean, with no added axioms). The two paper arguments that were previously assumed (strip polar normalization / contraction rounding error and Pauli normal-form reduction modulo `nullOps`) are now proved in Lean. Earlier Palomar entry for the previous proof: [PALOMAR-2026-12-18-000022](https://palomar-registry.org/entry?id=PALOMAR-2026-12-18-000022&version=2).
+**The formalization of the main theorems is complete given three named external computer checks. The scope and remaining omissions are listed below.** Of the 20 compared theorems, 17 are proved unconditionally and 3 take the results of these checks as explicit inputs. The energy ceilings and Theorem 1.3(3) use `RoundedNarrowStrip` and `RoundedRotatedStrip`. Theorem 1.4 uses `RoundedRotatedStrip` and `NormalFormCoupledWitness`. These checks are not formalized in Lean. No custom axioms are used. The external programs include the [supplemental check of the six Pauli identities and residual charges](checks/b3_supplement/README.md). Earlier Palomar entry for the previous proof: [PALOMAR-2026-12-18-000022](https://palomar-registry.org/entry?id=PALOMAR-2026-12-18-000022&version=2).
 
 | Check | What it tells the reader | Result |
 | --- | --- | --- |
