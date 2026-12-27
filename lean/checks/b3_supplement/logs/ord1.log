@@ -1,0 +1,16 @@
+ad 0 words 1 coefficient terms 1
+ad 1 words 16 coefficient terms 16
+ad 2 words 305 coefficient terms 322
+ad 3 words 5520 coefficient terms 6688
+PASS ordered coefficients, origin, sign, domain, disjoint control
+ad 0 words 1 coefficient terms 1
+ad 1 words 16 coefficient terms 16
+ad 2 words 305 coefficient terms 322
+ad 3 words 5520 coefficient terms 6688
+ORDER 0 ordered displacements 231 {'retained': 231}
+ORDER 1 ordered displacements 4 {'retained': 22, 'omitted': 42, 'seven': 0, 'disjoint': 42, 'omit_d0': 20, 'imaginary': 42, 'omit_d1': 22}
+ORDER 2 ordered displacements 28 {'retained': 6930, 'omitted': 238, 'seven': 0, 'disjoint': 0, 'omit_d0': 56, 'imaginary': 238, 'omit_d1': 136, 'omit_d2': 46}
+ORDER 3 ordered displacements 16 {'retained': 8174, 'omitted': 69906, 'seven': 0, 'disjoint': 65552, 'omit_d0': 10192, 'imaginary': 73820, 'omit_d1': 26562, 'omit_d2': 26684, 'omit_d3': 10382}
+ORDER 4 ordered displacements 6 {'retained': 409278, 'omitted': 148872, 'seven': 0, 'disjoint': 0, 'omit_d0': 12508, 'imaginary': 165636, 'omit_d2': 60868, 'omit_d1': 42416, 'omit_d3': 40192, 'omit_d4': 9652}
+ORDER 5 ordered displacements 36 {'retained': 4151020, 'omitted': 56458580, 'seven': 50742644, 'disjoint': 53887988, 'omit_d0': 2621634, 'imaginary': 72276398, 'omit_d2': 21627938, 'omit_d1': 11170220, 'omit_d3': 22155550, 'omit_d4': 12056556, 'omit_d5': 2644500}
+PASS all ordered moment products including every odd disjoint term

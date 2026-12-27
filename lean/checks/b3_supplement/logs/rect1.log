@@ -1,0 +1,12 @@
+PASS identity, bond, placement and shared endpoint controls
+cut price34_r2 classes 580 weight 111149841/35184372088832
+cut q0partial46 classes 675 weight 25384979/35184372088832
+cut q0tight46 classes 675 weight 124200518347/17592186044416
+cut full46 classes 544 weight 8236329895/70368744177664
+cut d12ritz classes 652 weight 73569255104905/70368744177664
+cut sepFull36 classes 671 weight 2591/70368744177664
+cut sepFull20 classes 671 weight 75920405/70368744177664
+rectangle 2 4 203 terms before symmetrizing
+rectangle 3 3 461 terms before symmetrizing
+rectangle 2 5 1028 terms before symmetrizing
+PASS literal A0 through A3 expansion in the pairing classes
