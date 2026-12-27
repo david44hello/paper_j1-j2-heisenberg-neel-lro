@@ -1,0 +1,23 @@
+PASS exact factorials and regrouping of two wired cores through order 5
+PASS two-way prepend on every component, including one sharp empty-word entry
+pair 2 sites d 1 R 10 g <= 10^-11 X >= 10^-5
+pair 3 sites d 2 R 19 g <= 10^-18 X >= 10^-8
+pair 4 sites d 3 R 27 g <= 10^-27 X >= 10^-12
+pair 5 sites d 4 R 36 g <= 10^-35 X >= 10^-16
+pair 7 sites d 6 R 54 g <= 10^-52 X >= 10^-25
+pair 9 sites d 8 R 72 g <= 10^-70 X >= 10^-33
+pair 11 sites d 10 R 91 g <= 10^-88 X >= 10^-42
+pair 13 sites d 12 R 110 g <= 10^-106 X >= 10^-52
+pair 17 sites d 16 R 150 g <= 10^-144 X >= 10^-70
+pair 25 sites d 24 R 230 g <= 10^-223 X >= 10^-109
+pair 33 sites d 32 R 313 g <= 10^-303 X >= 10^-150
+all 2 sites d 1 R 26 g <= 10^-21 X >= 10^-14
+all 3 sites d 3 R 70 g <= 10^-56 X >= 10^-40
+all 4 sites d 6 R 141 g <= 10^-112 X >= 10^-81
+all 5 sites d 10 R 240 g <= 10^-190 X >= 10^-140
+all 6 sites d 15 R 369 g <= 10^-292 X >= 10^-216
+all 8 sites d 28 R 718 g <= 10^-569 X >= 10^-423
+all 9 sites d 36 R 939 g <= 10^-745 X >= 10^-555
+all 12 sites d 66 R 1800 g <= 10^-1432 X >= 10^-1070
+all 16 sites d 120 R 3422 g <= 10^-2728 X >= 10^-2042
+PASS exact small thresholds and large denominator control

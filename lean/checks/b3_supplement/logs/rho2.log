@@ -1,0 +1,26 @@
+PASS symbol, parity and identity controls
+ROWS 175 tested 197 additional [(1, 1, 1), (3, 2, 2), (3, 3, 1), (3, 3, 2), (3, 3, 3), (5, 3, 3), (5, 4, 2), (5, 4, 3), (5, 4, 4), (5, 5, 1), (5, 5, 2), (5, 5, 3), (5, 5, 4), (5, 5, 5)]
+PASS invariant terms 3 4 1143
+PASS invariant terms 2 4 203
+PASS invariant terms 3 3 461
+PASS invariant terms 3 4 1143
+PASS invariant terms 2 4 203
+PASS invariant terms 3 3 461
+PASS invariant terms 3 4 1143
+PASS invariant terms 2 4 203
+PASS invariant terms 3 3 461
+PASS invariant terms 3 4 1143
+PASS invariant terms 2 4 203
+PASS invariant terms 3 3 461
+PASS invariant terms 3 4 4125
+PASS invariant terms 4 4 670
+PASS invariant terms 4 4 670
+PASS retained rows [('full46', 544), ('q0partial46', 675), ('q0tight46', 675), ('d12ritz', 652), ('price34_r2', 580), ('sepFull20', 671), ('sepFull36', 671)]
+multipliers 28404658337731/17592186044416 349152130700381/70368744177664
+PASS ordered integrals 56 boxes 18492 640-bit Arb, area 17179869183/17179869184
+PASS degree 0 charge [-0.019029613689007744936189784 +/- 3.91e-28] upper below -23787017/1250000000
+PASS degree 1 charge [2.1960771938079327071072040 +/- 5.32e-27] upper below 1098039/500000
+PASS degree 2 charge [28.792173169390713128949088 +/- 3.75e-25] upper below 14396087/500000
+PASS degree 3 charge [5.4473077544440581983628834 +/- 1.39e-26] upper below 1361827/250000
+PASS degree 4 charge [1.3843039302103067887242922 +/- 1.83e-26] upper below 86519/62500
+PASS degree 5 charge [0.13437273040802705489501305 +/- 4.25e-27] upper below 134373/1000000

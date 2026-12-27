@@ -1,0 +1,25 @@
+PASS Pauli phase, multiplicity, odd and support controls
+ad 0 words 1 coefficient terms 1
+ad 1 words 16 coefficient terms 16
+ad 2 words 305 coefficient terms 322
+ad 3 words 5520 coefficient terms 6688
+PASS ordered coefficients, origin, sign, domain, disjoint control
+PASS primitive orientation, commutator and omitted word
+PASS identity, bond, placement and shared endpoint controls
+PASS symbol, parity and identity controls
+PASS signs, ordered orientations, energy and tiny-error controls
+INPUT rows/ord1.rows 449987716e6a8ec0575632f3268e7aa103bfd6de697d96fb5913cab202861b2f
+INPUT rows/prim2.rows 01451fe6dc86f0e092927c794c4660d5982da51afd0508e12bd4ed1d5524008b
+INPUT rows/rect1.rows 47270bc2157ac32aca235a650e1b0d8aa4c5a9869086d3a40b6612a2365f53d4
+INPUT rows/rho2.rows ee5ba3d02c1a7fed6818bbeb694ea65b6ce694d2fcb9b40e2962a615ad683267
+Ordered moments 321 products 61253293 omitted 56677638 seven-site 50742644 disjoint omitted 53953582
+Residual words by degree [(0, 6953), (1, 12141), (2, 10561), (3, 6176), (4, 3588), (5, 524)]
+PASS d = 0 : exact targetCoeff - dualCoeff + rho = retained + omitted, retained <= 6 sites, omitted odd axis, 6953 pairing classes, 12477 class-symbol positions, nonzero normal-form coefficients = 0
+PASS d = 1 : exact targetCoeff - dualCoeff + rho = retained + omitted, retained <= 6 sites, omitted odd axis, 12141 pairing classes, 33704 class-symbol positions, nonzero normal-form coefficients = 0
+PASS d = 2 : exact targetCoeff - dualCoeff + rho = retained + omitted, retained <= 6 sites, omitted odd axis, 10561 pairing classes, 56104 class-symbol positions, nonzero normal-form coefficients = 0
+PASS d = 3 : exact targetCoeff - dualCoeff + rho = retained + omitted, retained <= 6 sites, omitted odd axis, 6177 pairing classes, 61950 class-symbol positions, nonzero normal-form coefficients = 0
+PASS d = 4 : exact targetCoeff - dualCoeff + rho = retained + omitted, retained <= 6 sites, omitted odd axis, 3589 pairing classes, 36173 class-symbol positions, nonzero normal-form coefficients = 0
+PASS d = 5 : exact targetCoeff - dualCoeff + rho = retained + omitted, retained <= 6 sites, omitted odd axis, 524 pairing classes, 4828 class-symbol positions, nonzero normal-form coefficients = 0
+PASS 12 negative controls, constant and nonconstant price errors of 2^-160 rejected
+PASS identity_normalForm for d=0..5 with the same exact residuals as the charge input
+PASS B3 exact expansions and residual charges

@@ -1,0 +1,47 @@
+PASS primitive orientation, commutator and omitted word
+PASS M_0_A1 19 cumulative 190 seconds 2.1747404200723395
+PASS P_0_A1 18 cumulative 361 seconds 12.386931643006392
+PASS M_0_A2 8 cumulative 397 seconds 12.741199752083048
+PASS P_0_A2 8 cumulative 433 seconds 23.816353352041915
+PASS M_0_B1 16 cumulative 569 seconds 24.320003583095968
+PASS P_0_B1 16 cumulative 705 seconds 39.41907803504728
+PASS M_0_B2 10 cumulative 760 seconds 39.83215984608978
+PASS P_0_B2 10 cumulative 815 seconds 44.14121301099658
+PASS M_0_E 26 cumulative 1166 seconds 44.98892924305983
+PASS P_0_E 26 cumulative 1517 seconds 63.68385370308533
+PASS M_1_A1 53 cumulative 2948 seconds 67.28140725998674
+PASS P_1_A1 53 cumulative 4379 seconds 169.5361306720879
+PASS M_1_A2 32 cumulative 4907 seconds 170.57557789003477
+PASS P_1_A2 32 cumulative 5435 seconds 227.05968193605077
+PASS M_1_B1 47 cumulative 6563 seconds 230.06069987802766
+PASS P_1_B1 47 cumulative 7691 seconds 307.09659027005546
+PASS M_1_B2 37 cumulative 8394 seconds 308.89124972501304
+PASS P_1_B2 37 cumulative 9097 seconds 370.93133051902987
+PASS M_1_E 84 cumulative 12667 seconds 374.3206689590588
+PASS P_1_E 84 cumulative 16237 seconds 460.93687275401317
+PASS M_2_A1 20 cumulative 16447 seconds 462.1231576700229
+PASS P_2_A1 20 cumulative 16657 seconds 488.11742884200066
+PASS M_2_A2 8 cumulative 16693 seconds 488.53598223498557
+PASS P_2_A2 8 cumulative 16729 seconds 500.59376207808964
+PASS M_2_B1 17 cumulative 16882 seconds 501.7201397380559
+PASS P_2_B1 17 cumulative 17035 seconds 529.4650117990095
+PASS M_2_B2 11 cumulative 17101 seconds 530.255080893985
+PASS P_2_B2 11 cumulative 17167 seconds 543.2240363170858
+PASS M_2_E 27 cumulative 17545 seconds 544.1593948720256
+PASS P_2_E 27 cumulative 17923 seconds 567.286531215068
+PASS all affine stationarity identities 2872
+PASS 2872 joint stationary rows by direct product rule
+PASS R_0_-1 24 cumulative 18223 seconds 592.1195717470255
+PASS R_0_1 32 cumulative 18751 seconds 593.0048833020264
+PASS R_1_-1 84 cumulative 22321 seconds 595.3672717770096
+PASS R_1_1 98 cumulative 27172 seconds 598.2361013110494
+PASS R_2_-1 25 cumulative 27497 seconds 598.6482925410382
+PASS R_2_1 33 cumulative 28058 seconds 599.2144478170667
+PASS D_6_3 20 cumulative 28898 seconds 599.775130767026
+PASS D_6_13 20 cumulative 30998 seconds 600.8967790170573
+PASS D_6_23 20 cumulative 33098 seconds 602.5785611210158
+PASS D_6_33 20 cumulative 35198 seconds 603.8865668600192
+PASS D_6_43 20 cumulative 37298 seconds 605.1498136180453
+PASS D_6_53 20 cumulative 39398 seconds 605.9273351370357
+PASS complete local Gram, energy, reflection and density rows 40658
+PASS exact literal dual Q,O,B,S projections for both slices {'omitted': 31121540, 'retained': 19043552} class counts [6917, 11285, 7216]
