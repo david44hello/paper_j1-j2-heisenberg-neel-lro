@@ -1,4 +1,4 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
 public import J1J2NeelLRO.Strip.Exchange
@@ -417,10 +417,9 @@ private theorem exists_sum_product_state {ρ : Op V} {σ : Op W}
     rw [hembed b c, ← hlift_mul, hlift_trace,
       hkronecker_mul, hkronecker_trace]
 
-/-- **Two blocks.** The coupling between two blocks costs no energy. Let `ψ₁, ψ₂` be ground vectors of the blocks, and let `u_a`,
-`a = 0, …, 3`, be the product of `1, σ^x, σ^y, σ^z` over all sites of the second block. It commutes with the Hamiltonian of the
-second block, and `σ^a σ^b σ^a = ± σ^b` with signs that add up to zero over `a` for each `b`. So the mean of the energies of the four
-vectors `ψ₁ ⊗ u_a ψ₂` is the sum of the two ground energies. -/
+/-- **Two blocks.** The coupling between two blocks costs no energy. The proof takes the product of the normalized ground projections
+of the two blocks; every single-spin mean in the first block vanishes by rotation symmetry, so every bond across the cut has zero
+expectation. (An alternative argument averages `ψ₁ ⊗ u_a ψ₂` over the four Pauli products `1, σ^x, σ^y, σ^z` on the second block.) -/
 theorem groundEnergy_pairHam_sum (J : V ⊕ W → V ⊕ W → ℝ) :
     groundEnergy (pairHam J) ≤ groundEnergy (pairHam fun u v => J (Sum.inl u) (Sum.inl v)) +
       groundEnergy (pairHam fun u v => J (Sum.inr u) (Sum.inr v)) := by

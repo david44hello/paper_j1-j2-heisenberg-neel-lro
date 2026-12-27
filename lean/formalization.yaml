@@ -191,13 +191,17 @@ fidelity:
     and needs neither rational rates nor a piecewise linear profile nor s > 0; the condition
     L >= 2r matches the paper. In its limit the prices are
     bounded, and continuous outside a closed set of area zero, where the paper says piecewise
-    continuous. Theorem 1.2 (3) is stated in five theorems about general functions. Theorem 1.3 (1)
+    continuous. Theorem 1.2 (3) is stated in five theorems about general functions. The
+    whole-exterior grid certificate and price regularity (OuterTable.IsValid.isCertificate in
+    Witness/Table.lean and OuterTable.IsValid.pricesRegular in Witness/Grid.lean) are proved in the
+    library for valid outer tables and applied in Witness/Limit.lean inside theorem_1_4_neel_order,
+    rather than separately compared. Theorem 1.3 (1)
     also holds for the average over all translates. In Theorem 1.3 (2) the constants delta_0, h,
     L_0, and g* depend on the set and exist without values in Lean; the examples include g <=
     10^(-18) for pairs at distance two, g <= 10^(-70) at distance eight, and g <= 10^(-112) for
     balanced flips on a connected four-site core that change some configuration with two spins up
-    (the remark that every flip by a nonempty balanced string is of this kind is not proved in
-    Lean). In Theorem 1.4 and the energy ceilings, the two energy bounds are used separately, with
+    (the remark that every flip by a nonempty balanced string of raising and lowering operators at
+    distinct sites of such a core is of this kind is not proved in Lean). In Theorem 1.4 and the energy ceilings, the two energy bounds are used separately, with
     the same rounded 3072 strip check supplying both inputs. WHAT_TO_READ.md lists the places where
     a statement or a proof differs from the paper.
 alignment:
@@ -304,7 +308,8 @@ alignment:
     status: proved
     note: >-
       On a measurable set where the measurable energy lies between a > 0 and b < 2a, for an
-      integrable weight >= 0. The integrals converge.
+      integrable weight >= 0. The integrals converge, and the degree-11 weighted integral has error
+      bounded by 3^(-12)/(2a) times the integral of the weight.
   - source: "Theorem 1.3 (1) and Theorem 4.2"
     lean: J1J2NeelLRO.theorem_1_3_near_linear_sign_loss
     module: RegistryChallenge
@@ -340,8 +345,9 @@ alignment:
       spins. For the exchange of two opposite spins at nearest neighbor distance 2: 0 <= g <=
       10^(-18) with the lower bound 10^(-8). At distance 8: 0 <= g <= 10^(-70) with 10^(-33). For
       balanced flips on a connected core of four sites that change some configuration with two spins
-      up: 0 <= g <= 10^(-112) with 10^(-81). Every flip by a nonempty balanced string on such a core
-      is of this kind (a remark, not proved in Lean).
+      up: 0 <= g <= 10^(-112) with 10^(-81). Every flip by a nonempty balanced string of raising
+      and lowering operators at distinct sites of this core changes some configuration with two
+      spins up. This remark is not proved in Lean.
   - source: "Table 2 and Section 4.2, the energy ceilings"
     lean: J1J2NeelLRO.theorem_energy_ceilings
     module: RegistryChallenge

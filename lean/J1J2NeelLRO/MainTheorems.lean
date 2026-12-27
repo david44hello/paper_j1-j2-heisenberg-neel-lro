@@ -299,7 +299,7 @@ between configurations with the same number of up spins, are at least `h > 0`, o
 distance `2` the interval reaches at least to `10^(-18)`, with `ω(X̄) ≥ 10^(-8)` for the exchange `X` of opposite spins. (c)
 At distance `8` it reaches at least to `10^(-70)`, with `ω(X̄) ≥ 10^(-33)`. (d) For the balanced flips on a connected core of
 four sites that change some configuration with two spins up it reaches at least to `10^(-112)`, with `ω(X̄) ≥ 10^(-81)`.
-(Every flip by a balanced string of raising and lowering operators is of this kind. This remark is not proved in Lean.) All
+(Every flip by a nonempty balanced string of raising and lowering operators at distinct sites of this core changes some configuration with two spins up. This remark is not proved in Lean.) All
 matrices and averages are in the Marshall gauge. In (b), (c) and (d) `ω` is the ground state `ω_(0,L,g)`. -/
 theorem theorem_1_3_ground_state_signs :
     (∀ A : Finset (ℤ × ℤ), A.Nonempty → ∃ gs > 0, ∃ h > 0, ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →

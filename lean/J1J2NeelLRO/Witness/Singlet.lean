@@ -1,4 +1,4 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
 public import J1J2NeelLRO.Main.T2Moments
@@ -14,7 +14,7 @@ open scoped ComplexOrder
 
 namespace J1J2NeelLRO
 
-/-- `m_Néel^2 = 3 m_x^2`: a rotation of the spin axes exchanges the components, and the unique ground state is invariant. -/
+/-- For every nonzero side length and real `g`, the normalized ground projection is invariant under rotations of the spin axes. Its three component contributions are equal, so `neelSq` equals three times `magnetizationSq`. -/
 theorem neelSq_eq {L : ℕ} [NeZero L] {g : ℝ} : neelSq L g = 3 * magnetizationSq L g := by
   have h : ∀ i j : Site L, (groundMean (hamiltonian L g) (exchange i j)).re = 3 * (groundMean (hamiltonian L g) (spin 0 i * spin 0 j)).re := by
     intro i j

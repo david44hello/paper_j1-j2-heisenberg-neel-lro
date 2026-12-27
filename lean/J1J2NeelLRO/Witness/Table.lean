@@ -198,7 +198,7 @@ private lemma IsValid.ordered_ineq (hT : T.IsValid h B j₀) {x y ω : ℝ}
   rw [← hfac] at h1
   exact nonneg_of_mul_nonneg_right h1 (mul_pos hω (ratePoly_eval_pos hω.le))
 
-/-- (3.6) does not change when the two angles are exchanged or change their signs, so the boxes with `i ≤ j` are enough. -/
+/-- Take absolute values of the angles. When the first cell index is larger than the second, exchange the coordinates to use the ordered tile. On a diagonal tile keep the original coordinate order. -/
 theorem IsValid.isCertificate (hT : T.IsValid h B j₀) (hh : 0 ≤ h) : T.toData.IsCertificate h := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro a

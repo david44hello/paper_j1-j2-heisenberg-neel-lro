@@ -13,11 +13,13 @@ This module formalizes Part 3 of `checks/COMPUTER_CHECKS.md`:
 1. Any finite complex linear combination of Pauli words on `Box`, each supported on at most six
    sites, whose normal form (formal sum of lattice-symmetry equivalence classes of fitting
    pairings) vanishes lies in `nullOps`.
-2. Words omitted by the normal-form program (odd site count, odd number of `σ^y` factors, and
-   disjoint-support products in odd moments) all have zero normal form and lie in `nullOps`.
-3. Consequently, a dual witness whose operator identity holds in normal form for every real
-   coupling (or coefficient-by-coefficient in `g^0, …, g^5`) satisfies `DualWitness.IsValid`,
-   and the corresponding normal-form check implies `CoupledWitness`.
+2. Each omitted word has an odd occurrence count on at least one spin axis. Such words of any
+   support belong to `nullOps`.
+3. In `DualWitness.IsValidNormalForm`, the six exact splits into retained and omitted words and
+   the vanishing pairing sums imply the operator identity modulo `nullOps`. The support,
+   multiplier, patch and residual-charge conditions carry over separately to
+   `DualWitness.IsValid`. With the same valid outer table this gives `CoupledWitness` from
+   `NormalFormCoupledWitness`.
 -/
 
 @[expose] public section
