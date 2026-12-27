@@ -23,7 +23,7 @@ The comments above the compared theorems name all hypotheses. All other comments
 - `NormalFormCoupledWitness` still relies on external interval arithmetic for the inverse-stiffness integral $I$ at $g = 0$ and the price integrals in `OuterTable.priceIntegral`, as well as the Bernstein control-polynomial checks and large central-sector patch factorizations.
 - The archived calculation retains the raw `q0`-corner terms in both `q0` cuts rather than calling the optional tangent-corner substitution; see [checks/COMPUTER_CHECKS.md](checks/COMPUTER_CHECKS.md) for the exact numbers.
 - The $3 \times 3$ patch operator bound $K' \ge -0.531764$ is proved directly in Lean (`theorem_3_by_3_anchor`).
-- The seventeen other compared theorems have no external computer-check hypothesis.
+- The seventeen unconditional theorems include this patch bound.
 
 ## The compared statements
 
@@ -80,7 +80,7 @@ All are in `J1J2NeelLRO/Defs.lean`.
 
 - Theorem 4.1 (the power law, and for $d = 1$ the linear bound without the logarithm).
 - Lemma 4.3 as printed. The library uses a bound of the same kind with other constants.
-- The seven operator inequalities of Section 5.2 one by one. In their place `NormalFormCoupledWitness` has one operator for each of four rectangles, nonnegative on the central sector.
+- The seven operator inequalities of Section 5.2 one by one. The seven inequalities combine into the 4 × 4 operator. `NormalFormCoupledWitness` also uses the three smaller rectangles of Section 5.3. All four operators must be nonnegative on their central sectors.
 - The remarks on numerical discretizations, the observations in Section 3.3 about them, the optional bound $1/\sqrt{2}$ in Section 5.3, and Section 6.
 
 ## How the proofs are organized
