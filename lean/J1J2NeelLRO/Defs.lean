@@ -225,9 +225,21 @@ def zoneMean (S : Set (ℝ × ℝ)) (F : Site L → ℝ) : ℝ := by
 
 end Torus
 
-/-- The trigonometric polynomial `∑_ℓ c_ℓ cos(ℓ_1 k_1) cos(ℓ_2 k_2)`. -/
+/-- A general real trigonometric polynomial on `[-π, π]^2`:
+`∑_{ℓ ∈ ℤ × ℤ} (c_ℓ.1 cos(ℓ_1 k_1 + ℓ_2 k_2) + c_ℓ.2 sin(ℓ_1 k_1 + ℓ_2 k_2))`. -/
+def realTrigPoly (c : ℤ × ℤ →₀ ℝ × ℝ) (k : ℝ × ℝ) : ℝ :=
+  c.sum fun l a => a.1 * Real.cos (l.1 * k.1 + l.2 * k.2) + a.2 * Real.sin (l.1 * k.1 + l.2 * k.2)
+
+/-- The cosine-product polynomial `∑_ℓ c_ℓ cos(ℓ_1 k_1) cos(ℓ_2 k_2)` used in the outer table of Section 5.3. -/
 def trigPoly (c : ℕ × ℕ →₀ ℝ) (k : ℝ × ℝ) : ℝ :=
   c.sum fun l a => a * Real.cos (l.1 * k.1) * Real.cos (l.2 * k.2)
+
+/-- Convert a cosine-product polynomial `∑_ℓ c_ℓ cos(ℓ_1 k_1) cos(ℓ_2 k_2)` into a general real trigonometric polynomial via
+`cos(ℓ_1 k_1) cos(ℓ_2 k_2) = (cos(ℓ_1 k_1 + ℓ_2 k_2) + cos(ℓ_1 k_1 - ℓ_2 k_2)) / 2`. -/
+def cosPolyToReal (c : ℕ × ℕ →₀ ℝ) : ℤ × ℤ →₀ ℝ × ℝ :=
+  c.sum fun l a =>
+    Finsupp.single ((l.1 : ℤ), (l.2 : ℤ)) (a / 2, 0) +
+    Finsupp.single ((l.1 : ℤ), -(l.2 : ℤ)) (a / 2, 0)
 
 /-- The central square `U = {|k_1|, |k_2| ≤ π h}`. -/
 def centralSquare (h : ℝ) : Set (ℝ × ℝ) := {k | |k.1| ≤ Real.pi * h ∧ |k.2| ≤ Real.pi * h}
@@ -237,20 +249,20 @@ def outerZone (h : ℝ) : Set (ℝ × ℝ) :=
   (Set.Icc (-Real.pi) Real.pi ×ˢ Set.Icc (-Real.pi) Real.pi) \ centralSquare h
 
 /-- The data of an outer certificate, Section 3.2: finitely many rates `a > 0`, the profile `R(θ)` of positive semidefinite
-matrices for `0 ≤ θ ≤ π`, whose index `none` is the equal-time index `0`, the trigonometric polynomials `w`, `b_2`, `b_4`, and
-the prices `λ_n` on the outer zone. The conditions on these data are not a part of the structure, they stand in
-`IsCertificate`. -/
+matrices for `0 ≤ θ ≤ π`, whose index `none` is the equal-time index `0`, the general real trigonometric polynomials `w`,
+`b_2`, `b_4`, and the prices `λ_n` on the outer zone. The conditions on these data are not a part of the structure, they stand
+in `IsCertificate`. -/
 structure OuterData (κ : Type) (r : ℕ) where
   /-- the rates -/
   rate : κ → ℝ
   /-- the dual profile `R(θ)` -/
   R : ℝ → Matrix (Option κ × Fin r) (Option κ × Fin r) ℝ
-  /-- the polynomial `w = p_0` -/
-  w : ℕ × ℕ →₀ ℝ
-  /-- the polynomial `b_2 = p_2` -/
-  b₂ : ℕ × ℕ →₀ ℝ
-  /-- the polynomial `b_4 = p_4` -/
-  b₄ : ℕ × ℕ →₀ ℝ
+  /-- the real trigonometric polynomial `w = p_0` -/
+  w : ℤ × ℤ →₀ ℝ × ℝ
+  /-- the real trigonometric polynomial `b_2 = p_2` -/
+  b₂ : ℤ × ℤ →₀ ℝ × ℝ
+  /-- the real trigonometric polynomial `b_4 = p_4` -/
+  b₄ : ℤ × ℤ →₀ ℝ × ℝ
   /-- the prices `λ_0, λ_1, λ_3, λ_5`; the other values are not used -/
   price : ℕ → ℝ × ℝ → ℝ
 
@@ -265,7 +277,7 @@ def Psi (k : ℝ × ℝ) (ω : ℝ) : ℝ :=
       laplaceKernel (u.1.elim 0 D.rate) (v.1.elim 0 D.rate) ω
 
 /-- `s = -w(0)`. -/
-def s : ℝ := -trigPoly D.w (0, 0)
+def s : ℝ := -realTrigPoly D.w (0, 0)
 
 /-- `α_0 = ψ_0(0)`. -/
 def α₀ : ℝ := D.Psi (0, 0) 0
@@ -277,7 +289,7 @@ def IsCertificate (h : ℝ) : Prop :=
   (∀ k ∈ outerZone h, 0 ≤ D.price 0 k) ∧
   ∀ k ∈ outerZone h, ∀ ω : ℝ, 0 < ω →
     0 ≤ D.price 0 k / ω + D.price 1 k * ω + D.price 3 k * ω ^ 3 + D.price 5 k * ω ^ 5 +
-      trigPoly D.w k + trigPoly D.b₂ k * ω ^ 2 + trigPoly D.b₄ k * ω ^ 4 - D.Psi k ω
+      realTrigPoly D.w k + realTrigPoly D.b₂ k * ω ^ 2 + realTrigPoly D.b₄ k * ω ^ 4 - D.Psi k ω
 
 /-- The prices are bounded on the outer zone, and continuous there outside a closed set of area zero. The paper says
 "piecewise continuous". -/
@@ -288,9 +300,9 @@ def PricesRegular (h : ℝ) : Prop :=
 /-- The upper charge `C_L` of the central square, (3.8). -/
 def centralCharge (L : ℕ) [NeZero L] (g h : ℝ) : ℝ :=
   zoneMean (L := L) (centralSquare h) (fun q =>
-      if q = 0 then 0 else max (D.Psi (angle q) 0 - trigPoly D.w (angle q)) 0 * moment g 0 q) +
+      if q = 0 then 0 else max (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) 0 * moment g 0 q) +
     zoneMean (L := L) (centralSquare h) (fun q =>
-      max (-trigPoly D.b₂ (angle q)) 0 * moment g 2 q + max (-trigPoly D.b₄ (angle q)) 0 * moment g 4 q +
+      max (-realTrigPoly D.b₂ (angle q)) 0 * moment g 2 q + max (-realTrigPoly D.b₄ (angle q)) 0 * moment g 4 q +
         spectralIntegral (hamiltonian L g) (fourierMode q) (fun ω => D.Psi (angle q) ω - D.Psi (angle q) 0))
 
 end OuterData
@@ -729,9 +741,9 @@ def priceAt (n : ℕ) (k : ℝ × ℝ) : ℝ :=
 def toData : OuterData (Fin 5) r where
   rate := fiveRates
   R θ := T.profile (θ / Real.pi)
-  w := T.w
-  b₂ := T.b₂
-  b₄ := T.b₄
+  w := cosPolyToReal T.w
+  b₂ := cosPolyToReal T.b₂
+  b₄ := cosPolyToReal T.b₄
   price := T.priceAt
 
 /-- The linear function that agrees with the profile at both ends of the grid interval `i`. -/

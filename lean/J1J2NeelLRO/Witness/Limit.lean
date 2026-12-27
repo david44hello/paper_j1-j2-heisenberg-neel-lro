@@ -1,4 +1,4 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
 public import J1J2NeelLRO.Witness.Dual
@@ -479,10 +479,13 @@ theorem neelOrder_of_ceiling (hW : CoupledWitness) {e₀ e₁ g Δ : ℝ} (hE : 
   change -(1 / (4 * Real.pi ^ 2)) * (∫ k in outerZone h₀, (T.priceAt 0 k / (2 * dispersion g k) +
         (T.priceAt 1 k * momentPoly 1 (μ 1) k + T.priceAt 3 k * momentPoly 3 (μ 3) k +
           T.priceAt 5 k * momentPoly 5 (μ 5) k))) -
-      ((T.w.sum fun l a => a * μ 0 l) + (T.b₂.sum fun l a => a * μ 2 l) + (T.b₄.sum fun l a => a * μ 4 l)) -
+      (((cosPolyToReal T.w).sum fun l a => a.1 * μ 0 (l.1.natAbs, l.2.natAbs)) +
+        ((cosPolyToReal T.b₂).sum fun l a => a.1 * μ 2 (l.1.natAbs, l.2.natAbs)) +
+        ((cosPolyToReal T.b₄).sum fun l a => a.1 * μ 4 (l.1.natAbs, l.2.natAbs))) -
       chargeBound (1 / 5000) h₀ U_W V₂ V₄ V - ε₀ ≤
     (T.toData.s + T.toData.α₀) * magnetizationSq (side (χ j)) g at hj
-  rw [hsplit] at hj
+  rw [OuterTable.cosPolyToReal_sum_natAbs, OuterTable.cosPolyToReal_sum_natAbs,
+    OuterTable.cosPolyToReal_sum_natAbs, hsplit] at hj
   have h_lhs_eq :
       -(1 / (4 * Real.pi ^ 2)) * ((∫ k in outerZone h₀, T.priceAt 0 k / (2 * dispersion g k)) +
         ∫ k in outerZone h₀, (T.priceAt 1 k * momentPoly 1 (μ 1) k + T.priceAt 3 k * momentPoly 3 (μ 3) k +

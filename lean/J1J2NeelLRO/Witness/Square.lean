@@ -1,4 +1,4 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
 public import J1J2NeelLRO.Witness.Kernel
@@ -277,12 +277,88 @@ private theorem IsValid.toData_Psi_sub_eq (hT : T.IsValid h B j₀) {k : ℝ × 
   rw [mul_sub]
   linarith
 
+theorem realTrigPoly_add (c₁ c₂ : ℤ × ℤ →₀ ℝ × ℝ) (k : ℝ × ℝ) :
+    realTrigPoly (c₁ + c₂) k = realTrigPoly c₁ k + realTrigPoly c₂ k := by
+  unfold realTrigPoly
+  rw [Finsupp.sum_add_index']
+  · intro _; simp
+  · intro _ a b; simp [Prod.fst_add, Prod.snd_add]; ring
+
+theorem realTrigPoly_zero (k : ℝ × ℝ) : realTrigPoly 0 k = 0 := by
+  simp [realTrigPoly]
+
+theorem realTrigPoly_single (l : ℤ × ℤ) (a : ℝ × ℝ) (k : ℝ × ℝ) :
+    realTrigPoly (Finsupp.single l a) k =
+      a.1 * Real.cos (l.1 * k.1 + l.2 * k.2) + a.2 * Real.sin (l.1 * k.1 + l.2 * k.2) := by
+  unfold realTrigPoly
+  rw [Finsupp.sum_single_index]
+  simp
+
+theorem cosPolyToReal_add (c₁ c₂ : ℕ × ℕ →₀ ℝ) :
+    cosPolyToReal (c₁ + c₂) = cosPolyToReal c₁ + cosPolyToReal c₂ := by
+  unfold cosPolyToReal
+  rw [Finsupp.sum_add_index']
+  · intro _
+    simp [show ((0 : ℝ), (0 : ℝ)) = 0 from rfl]
+  · intro l a b
+    have h1 : ((a + b) / 2, (0 : ℝ)) = (a / 2, (0 : ℝ)) + (b / 2, (0 : ℝ)) := by
+      ext <;> simp [add_div]
+    rw [h1, Finsupp.single_add, Finsupp.single_add]
+    abel
+
+theorem realTrigPoly_cosPolyToReal (c : ℕ × ℕ →₀ ℝ) (k : ℝ × ℝ) :
+    realTrigPoly (cosPolyToReal c) k = trigPoly c k := by
+  induction c using Finsupp.induction_linear with
+  | zero => simp [cosPolyToReal, trigPoly, realTrigPoly_zero]
+  | add f g hf hg =>
+    have htrig : trigPoly (f + g) k = trigPoly f k + trigPoly g k := by
+      unfold trigPoly
+      rw [Finsupp.sum_add_index']
+      · intro _; simp
+      · intro _ _ _; ring
+    rw [cosPolyToReal_add, realTrigPoly_add, hf, hg, htrig]
+  | single l a =>
+    have hcos : cosPolyToReal (Finsupp.single l a) =
+        Finsupp.single ((l.1 : ℤ), (l.2 : ℤ)) (a / 2, 0) +
+        Finsupp.single ((l.1 : ℤ), -(l.2 : ℤ)) (a / 2, 0) := by
+      unfold cosPolyToReal
+      rw [Finsupp.sum_single_index]
+      simp [show ((0 : ℝ), (0 : ℝ)) = 0 from rfl]
+    rw [hcos, realTrigPoly_add, realTrigPoly_single, realTrigPoly_single]
+    unfold trigPoly
+    rw [Finsupp.sum_single_index (by simp)]
+    simp only [Int.cast_natCast, Int.cast_neg, zero_mul, add_zero, neg_mul]
+    rw [← sub_eq_add_neg, Real.cos_add, Real.cos_sub]
+    ring
+
+theorem cosPolyToReal_sum_natAbs (c : ℕ × ℕ →₀ ℝ) (f : ℕ × ℕ → ℝ) :
+    ((cosPolyToReal c).sum fun l a => a.1 * f (l.1.natAbs, l.2.natAbs)) =
+      c.sum fun l a => a * f l := by
+  induction c using Finsupp.induction_linear with
+  | zero => simp [cosPolyToReal]
+  | add c₁ c₂ h₁ h₂ =>
+    rw [cosPolyToReal_add,
+      Finsupp.sum_add_index' (fun _ => by simp) (fun _ _ _ => by simp [Prod.fst_add]; ring),
+      h₁, h₂, Finsupp.sum_add_index' (fun _ => by simp) (fun _ _ _ => by ring)]
+  | single l a =>
+    have hcos : cosPolyToReal (Finsupp.single l a) =
+        Finsupp.single ((l.1 : ℤ), (l.2 : ℤ)) (a / 2, 0) +
+        Finsupp.single ((l.1 : ℤ), -(l.2 : ℤ)) (a / 2, 0) := by
+      unfold cosPolyToReal
+      rw [Finsupp.sum_single_index]
+      simp [show ((0 : ℝ), (0 : ℝ)) = 0 from rfl]
+    rw [hcos, Finsupp.sum_add_index' (fun _ => by simp) (fun _ _ _ => by simp [Prod.fst_add]; ring),
+      Finsupp.sum_single_index (by simp), Finsupp.sum_single_index (by simp),
+      Finsupp.sum_single_index (by simp)]
+    simp only [Int.natAbs_natCast, Int.natAbs_neg]
+    ring
+
 /-- **The bounds on the central square**, with the constants of the field `charge`. On the square the profile is `R j₀`, because `h` lies below
 the first knot. -/
 theorem IsValid.square_bounds (hT : T.IsValid h B j₀) (hh : 0 ≤ h) :
     ∃ W V₂ V₄ V : ℝ, 0 ≤ W ∧ 0 ≤ V₂ ∧ 0 ≤ V₄ ∧ 0 ≤ V ∧ chargeBound (1 / 5000) h W V₂ V₄ V ≤ 3.028 / 10 ^ 6 ∧
-      ∀ k ∈ centralSquare h, T.toData.Psi k 0 - trigPoly T.toData.w k ≤ W ∧ -trigPoly T.toData.b₂ k ≤ V₂ ∧
-        -trigPoly T.toData.b₄ k ≤ V₄ ∧ ∀ ω : ℝ, 0 < ω → T.toData.Psi k ω - T.toData.Psi k 0 ≤ V * ω := by
+      ∀ k ∈ centralSquare h, T.toData.Psi k 0 - realTrigPoly T.toData.w k ≤ W ∧ -realTrigPoly T.toData.b₂ k ≤ V₂ ∧
+        -realTrigPoly T.toData.b₄ k ≤ V₄ ∧ ∀ ω : ℝ, 0 < ω → T.toData.Psi k ω - T.toData.Psi k 0 ≤ V * ω := by
   rcases hT.charge with ⟨V, hV, hcharge⟩
   refine ⟨polyBound h T.w + squareBound h (range (2 * r)) (fun l => (l : ℝ) ^ 2)
       (fun l => (wave (T.R j₀) l).coeff 1 / ratePoly.coeff 0),
@@ -292,6 +368,7 @@ theorem IsValid.square_bounds (hT : T.IsValid h B j₀) (hh : 0 ≤ h) :
   · exact squareBound_nonneg ..
   · exact le_trans (squareBound_nonneg ..) (hV 0 (by omega))
   · intro k hk
+    simp only [toData, realTrigPoly_cosPolyToReal]
     refine ⟨?_, neg_trigPoly_le_polyBound hh T.b₂ hk, neg_trigPoly_le_polyBound hh T.b₄ hk, ?_⟩
     · have hw := neg_trigPoly_le_polyBound hh T.w hk
       have hPsi0 : T.toData.Psi k 0 ≤ squareBound h (range (2 * r)) (fun l => (l : ℝ) ^ 2)

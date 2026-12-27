@@ -141,24 +141,25 @@ theorem theorem_1_2_finite_torus_bound (hL : Even L) (h4 : 4 ≤ L) (hg : 0 ≤ 
     -zoneMean (L := L) (outerZone h) (fun q => D.price 0 (angle q) / (2 * dispersion g (angle q)) +
           (D.price 1 (angle q) * moment g 1 q + D.price 3 (angle q) * moment g 3 q +
             D.price 5 (angle q) * moment g 5 q)) -
-        zoneMean (L := L) Set.univ (fun q => trigPoly D.w (angle q) * moment g 0 q +
-          trigPoly D.b₂ (angle q) * moment g 2 q + trigPoly D.b₄ (angle q) * moment g 4 q) -
+        zoneMean (L := L) Set.univ (fun q => realTrigPoly D.w (angle q) * moment g 0 q +
+          realTrigPoly D.b₂ (angle q) * moment g 2 q + realTrigPoly D.b₄ (angle q) * moment g 4 q) -
         D.centralCharge L g h ≤
       (D.s + D.α₀) * magnetizationSq L g := 
   theorem_1_2_finite_torus_bound_proof hL h4 hg hg' hr D h0 h1 hD
 
-/-- **Theorem 1.2 (2), the limit `L → ∞`.** Let `0 ≤ g ≤ b < 1/2` and `0 < h < 1`. Take an outer certificate whose prices are
-bounded, and continuous outside a closed set of area zero. Let `W, V_2, V_4, T ≥ 0`, and let `W`, `V_2`, `V_4` bound
-`ψ_0 - w`, `-b_2`, `-b_4` on the central square, and `T ω` the difference `Ψ(k, ω) - Ψ(k, 0)` there for every `ω > 0`. (a) The
-charge `C_L` is at most (3.9) in the limit. (b) Every increasing sequence of even tori has a subsequence along which all
-coefficients of the moments `m_0, …, m_5` converge. (c) Along every increasing sequence for which they converge, the finite
-bound becomes a bound with the integral over the outer zone and with the limits of the coefficients. No error of the finite
-size remains. (d) The integrals over the outer zone in (c) converge. -/
+/-- **Theorem 1.2 (2), the limit `L → ∞`.** Let `0 ≤ g ≤ b < 1/2` and `0 < h < 1`. Take an outer certificate with general real
+trigonometric polynomials `w`, `b_2`, `b_4` and prices that are bounded, and continuous outside a closed set of area zero. Let
+`W, V_2, V_4, T ≥ 0`, and let `W`, `V_2`, `V_4` bound `ψ_0 - w`, `-b_2`, `-b_4` on the central square, and `T ω` the difference
+`Ψ(k, ω) - Ψ(k, 0)` there for every `ω > 0`. (a) The charge `C_L` is at most (3.9) in the limit. (b) Every increasing sequence
+of even tori has a subsequence along which all coefficients of the moments `m_0, …, m_5` converge. (c) Along every increasing
+sequence for which they converge, the finite bound becomes a bound with the integral over the outer zone and with the limits of
+the coefficients (by coordinate-reflection symmetry of `m_0, m_2, m_4`, all sine terms average to zero and each cosine harmonic
+`ℓ` pairs with `μ_n(|ℓ_1|, |ℓ_2|)`). No error of the finite size remains. (d) The integrals over the outer zone in (c) converge. -/
 theorem theorem_1_2_continuum_limit (hg : 0 ≤ g) {b : ℝ} (hgb : g ≤ b) (hb : b < 1 / 2)
     {κ : Type} [Fintype κ] {r : ℕ} (D : OuterData κ r) {h : ℝ} (h0 : 0 < h) (h1 : h < 1)
     (hD : D.IsCertificate h) (hreg : D.PricesRegular h) {W V₂ V₄ T : ℝ} (hW : 0 ≤ W) (hV₂ : 0 ≤ V₂) (hV₄ : 0 ≤ V₄)
-    (hT : 0 ≤ T) (hU : ∀ k ∈ centralSquare h, D.Psi k 0 - trigPoly D.w k ≤ W ∧ -trigPoly D.b₂ k ≤ V₂ ∧
-      -trigPoly D.b₄ k ≤ V₄ ∧ ∀ ω : ℝ, 0 < ω → D.Psi k ω - D.Psi k 0 ≤ T * ω) :
+    (hT : 0 ≤ T) (hU : ∀ k ∈ centralSquare h, D.Psi k 0 - realTrigPoly D.w k ≤ W ∧ -realTrigPoly D.b₂ k ≤ V₂ ∧
+      -realTrigPoly D.b₄ k ≤ V₄ ∧ ∀ ω : ℝ, 0 < ω → D.Psi k ω - D.Psi k 0 ≤ T * ω) :
     (∀ ε : ℝ, 0 < ε → ∀ᶠ t in atTop, D.centralCharge (side t) g h ≤ chargeBound b h W V₂ V₄ T + ε) ∧
     (∀ φ : ℕ → ℕ, StrictMono φ → ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ ∃ μ : ℕ → ℕ × ℕ → ℝ, ∀ n ≤ 5, ∀ l,
       Tendsto (fun j => momentCoeff (side (φ (ψ j))) g n l) atTop (nhds (μ n l))) ∧
@@ -168,7 +169,9 @@ theorem theorem_1_2_continuum_limit (hg : 0 ≤ g) {b : ℝ} (hgb : g ≤ b) (hb
         -(1 / (4 * Real.pi ^ 2)) * (∫ k in outerZone h, (D.price 0 k / (2 * dispersion g k) +
               (D.price 1 k * momentPoly 1 (μ 1) k + D.price 3 k * momentPoly 3 (μ 3) k +
                 D.price 5 k * momentPoly 5 (μ 5) k))) -
-            ((D.w.sum fun l a => a * μ 0 l) + (D.b₂.sum fun l a => a * μ 2 l) + (D.b₄.sum fun l a => a * μ 4 l)) -
+            ((D.w.sum fun l a => a.1 * μ 0 (l.1.natAbs, l.2.natAbs)) +
+              (D.b₂.sum fun l a => a.1 * μ 2 (l.1.natAbs, l.2.natAbs)) +
+              (D.b₄.sum fun l a => a.1 * μ 4 (l.1.natAbs, l.2.natAbs))) -
             chargeBound b h W V₂ V₄ T - ε ≤
           (D.s + D.α₀) * magnetizationSq (side (φ j)) g) ∧
     MeasureTheory.IntegrableOn (fun k => D.price 0 k / (2 * dispersion g k)) (outerZone h) ∧

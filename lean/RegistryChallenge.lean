@@ -159,27 +159,35 @@ def moment (g : ℝ) (n : ℕ) (q : Site L) : ℝ := spectralIntegral (hamiltoni
 def zoneMean (S : Set (ℝ × ℝ)) (F : Site L → ℝ) : ℝ := by
   classical exact (1 / (L : ℝ) ^ 2) * ∑ q : Site L, if angle q ∈ S then F q else 0
 end Torus
-/-- The trigonometric polynomial `∑_ℓ c_ℓ cos(ℓ_1 k_1) cos(ℓ_2 k_2)`. -/
+/-- A general real trigonometric polynomial on `[-π, π]^2`:
+`∑_{ℓ ∈ ℤ × ℤ} (c_ℓ.1 cos(ℓ_1 k_1 + ℓ_2 k_2) + c_ℓ.2 sin(ℓ_1 k_1 + ℓ_2 k_2))`. -/
+def realTrigPoly (c : ℤ × ℤ →₀ ℝ × ℝ) (k : ℝ × ℝ) : ℝ :=
+  c.sum fun l a => a.1 * Real.cos (l.1 * k.1 + l.2 * k.2) + a.2 * Real.sin (l.1 * k.1 + l.2 * k.2)
+/-- The cosine-product polynomial `∑_ℓ c_ℓ cos(ℓ_1 k_1) cos(ℓ_2 k_2)` used in the outer table of Section 5.3. -/
 def trigPoly (c : ℕ × ℕ →₀ ℝ) (k : ℝ × ℝ) : ℝ := c.sum fun l a => a * Real.cos (l.1 * k.1) * Real.cos (l.2 * k.2)
+/-- Convert a cosine-product polynomial `∑_ℓ c_ℓ cos(ℓ_1 k_1) cos(ℓ_2 k_2)` into a general real trigonometric polynomial via
+`cos(ℓ_1 k_1) cos(ℓ_2 k_2) = (cos(ℓ_1 k_1 + ℓ_2 k_2) + cos(ℓ_1 k_1 - ℓ_2 k_2)) / 2`. -/
+def cosPolyToReal (c : ℕ × ℕ →₀ ℝ) : ℤ × ℤ →₀ ℝ × ℝ :=
+  c.sum fun l a => Finsupp.single ((l.1 : ℤ), (l.2 : ℤ)) (a / 2, 0) + Finsupp.single ((l.1 : ℤ), -(l.2 : ℤ)) (a / 2, 0)
 /-- The central square `U = {|k_1|, |k_2| ≤ π h}`. -/
 def centralSquare (h : ℝ) : Set (ℝ × ℝ) := {k | |k.1| ≤ Real.pi * h ∧ |k.2| ≤ Real.pi * h}
 /-- The outer zone `U^c = [-π, π]^2 \ U`. -/
 def outerZone (h : ℝ) : Set (ℝ × ℝ) := (Set.Icc (-Real.pi) Real.pi ×ˢ Set.Icc (-Real.pi) Real.pi) \ centralSquare h
 /-- The data of an outer certificate, Section 3.2: finitely many rates `a > 0`, the profile `R(θ)` of positive semidefinite
-matrices for `0 ≤ θ ≤ π`, whose index `none` is the equal-time index `0`, the trigonometric polynomials `w`, `b_2`, `b_4`, and
-the prices `λ_n` on the outer zone. The conditions on these data are not a part of the structure, they stand in
-`IsCertificate`. -/
+matrices for `0 ≤ θ ≤ π`, whose index `none` is the equal-time index `0`, the general real trigonometric polynomials `w`,
+`b_2`, `b_4`, and the prices `λ_n` on the outer zone. The conditions on these data are not a part of the structure, they stand
+in `IsCertificate`. -/
 structure OuterData (κ : Type) (r : ℕ) where
   /-- the rates -/
   rate : κ → ℝ
   /-- the dual profile `R(θ)` -/
   R : ℝ → Matrix (Option κ × Fin r) (Option κ × Fin r) ℝ
-  /-- the polynomial `w = p_0` -/
-  w : ℕ × ℕ →₀ ℝ
-  /-- the polynomial `b_2 = p_2` -/
-  b₂ : ℕ × ℕ →₀ ℝ
-  /-- the polynomial `b_4 = p_4` -/
-  b₄ : ℕ × ℕ →₀ ℝ
+  /-- the real trigonometric polynomial `w = p_0` -/
+  w : ℤ × ℤ →₀ ℝ × ℝ
+  /-- the real trigonometric polynomial `b_2 = p_2` -/
+  b₂ : ℤ × ℤ →₀ ℝ × ℝ
+  /-- the real trigonometric polynomial `b_4 = p_4` -/
+  b₄ : ℤ × ℤ →₀ ℝ × ℝ
   /-- the prices `λ_0, λ_1, λ_3, λ_5`; the other values are not used -/
   price : ℕ → ℝ × ℝ → ℝ
 namespace OuterData
@@ -189,7 +197,7 @@ variable {κ : Type} [Fintype κ] {r : ℕ} (D : OuterData κ r)
 def Psi (k : ℝ × ℝ) (ω : ℝ) : ℝ := (1 / 2) * ∑ u, ∑ v, (D.R |k.2| u v * Real.cos ((u.2 + v.2 + 1 : ℝ) * k.1) +
     D.R |k.1| u v * Real.cos ((u.2 + v.2 + 1 : ℝ) * k.2)) * laplaceKernel (u.1.elim 0 D.rate) (v.1.elim 0 D.rate) ω
 /-- `s = -w(0)`. -/
-def s : ℝ := -trigPoly D.w (0, 0)
+def s : ℝ := -realTrigPoly D.w (0, 0)
 /-- `α_0 = ψ_0(0)`. -/
 def α₀ : ℝ := D.Psi (0, 0) 0
 /-- The conditions of Theorem 1.2 (2) on the data: the rates are positive, `R(θ)` is continuous and positive semidefinite on
@@ -198,16 +206,16 @@ def IsCertificate (h : ℝ) : Prop :=
   (∀ a, 0 < D.rate a) ∧ ContinuousOn D.R (Set.Icc 0 Real.pi) ∧ (∀ θ ∈ Set.Icc 0 Real.pi, (D.R θ).PosSemidef) ∧
   (∀ k ∈ outerZone h, 0 ≤ D.price 0 k) ∧
   ∀ k ∈ outerZone h, ∀ ω : ℝ, 0 < ω → 0 ≤ D.price 0 k / ω + D.price 1 k * ω + D.price 3 k * ω ^ 3 + D.price 5 k * ω ^ 5 +
-      trigPoly D.w k + trigPoly D.b₂ k * ω ^ 2 + trigPoly D.b₄ k * ω ^ 4 - D.Psi k ω
+      realTrigPoly D.w k + realTrigPoly D.b₂ k * ω ^ 2 + realTrigPoly D.b₄ k * ω ^ 4 - D.Psi k ω
 /-- The prices are bounded on the outer zone, and continuous there outside a closed set of area zero. The paper says
 "piecewise continuous". -/
 def PricesRegular (h : ℝ) : Prop := ∃ (Z : Set (ℝ × ℝ)) (B : ℝ), IsClosed Z ∧ MeasureTheory.volume Z = 0 ∧
     ∀ n ∈ ({0, 1, 3, 5} : Finset ℕ), ContinuousOn (D.price n) (outerZone h \ Z) ∧ ∀ k ∈ outerZone h, |D.price n k| ≤ B
 /-- The upper charge `C_L` of the central square, (3.8). -/
 def centralCharge (L : ℕ) [NeZero L] (g h : ℝ) : ℝ := zoneMean (L := L) (centralSquare h) (fun q =>
-      if q = 0 then 0 else max (D.Psi (angle q) 0 - trigPoly D.w (angle q)) 0 * moment g 0 q) +
+      if q = 0 then 0 else max (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) 0 * moment g 0 q) +
     zoneMean (L := L) (centralSquare h) (fun q =>
-      max (-trigPoly D.b₂ (angle q)) 0 * moment g 2 q + max (-trigPoly D.b₄ (angle q)) 0 * moment g 4 q +
+      max (-realTrigPoly D.b₂ (angle q)) 0 * moment g 2 q + max (-realTrigPoly D.b₄ (angle q)) 0 * moment g 4 q +
         spectralIntegral (hamiltonian L g) (fourierMode q) (fun ω => D.Psi (angle q) ω - D.Psi (angle q) 0))
 end OuterData
 /-- The even sides `4, 6, 8, …` of the tori, numbered by `t = 0, 1, 2, …`. -/
@@ -506,9 +514,9 @@ def priceAt (n : ℕ) (k : ℝ × ℝ) : ℝ :=
 def toData : OuterData (Fin 5) r where
   rate := fiveRates
   R θ := T.profile (θ / Real.pi)
-  w := T.w
-  b₂ := T.b₂
-  b₄ := T.b₄
+  w := cosPolyToReal T.w
+  b₂ := cosPolyToReal T.b₂
+  b₄ := cosPolyToReal T.b₄
   price := T.priceAt
 /-- The linear function that agrees with the profile at both ends of the grid interval `i`. -/
 def chord (i : ℕ) (x : ℝ) : Matrix (Option (Fin 5) × Fin r) (Option (Fin 5) × Fin r) ℝ :=
@@ -747,23 +755,24 @@ theorem theorem_1_2_finite_torus_bound (hL : Even L) (h4 : 4 ≤ L) (hg : 0 ≤ 
     (hD : D.IsCertificate h) :
     -zoneMean (L := L) (outerZone h) (fun q => D.price 0 (angle q) / (2 * dispersion g (angle q)) +
           (D.price 1 (angle q) * moment g 1 q + D.price 3 (angle q) * moment g 3 q + D.price 5 (angle q) * moment g 5 q)) -
-        zoneMean (L := L) Set.univ (fun q => trigPoly D.w (angle q) * moment g 0 q +
-          trigPoly D.b₂ (angle q) * moment g 2 q + trigPoly D.b₄ (angle q) * moment g 4 q) -
+        zoneMean (L := L) Set.univ (fun q => realTrigPoly D.w (angle q) * moment g 0 q +
+          realTrigPoly D.b₂ (angle q) * moment g 2 q + realTrigPoly D.b₄ (angle q) * moment g 4 q) -
         D.centralCharge L g h ≤
       (D.s + D.α₀) * magnetizationSq L g := by sorry
 
-/-- **Theorem 1.2 (2), the limit `L → ∞`.** Let `0 ≤ g ≤ b < 1/2` and `0 < h < 1`. Take an outer certificate whose prices are
-bounded, and continuous outside a closed set of area zero. Let `W, V_2, V_4, T ≥ 0`, and let `W`, `V_2`, `V_4` bound
-`ψ_0 - w`, `-b_2`, `-b_4` on the central square, and `T ω` the difference `Ψ(k, ω) - Ψ(k, 0)` there for every `ω > 0`. (a) The
-charge `C_L` is at most (3.9) in the limit. (b) Every increasing sequence of even tori has a subsequence along which all
-coefficients of the moments `m_0, …, m_5` converge. (c) Along every increasing sequence for which they converge, the finite
-bound becomes a bound with the integral over the outer zone and with the limits of the coefficients. No error of the finite
-size remains. (d) The integrals over the outer zone in (c) converge. -/
+/-- **Theorem 1.2 (2), the limit `L → ∞`.** Let `0 ≤ g ≤ b < 1/2` and `0 < h < 1`. Take an outer certificate with general real
+trigonometric polynomials `w`, `b_2`, `b_4` and prices that are bounded, and continuous outside a closed set of area zero. Let
+`W, V_2, V_4, T ≥ 0`, and let `W`, `V_2`, `V_4` bound `ψ_0 - w`, `-b_2`, `-b_4` on the central square, and `T ω` the difference
+`Ψ(k, ω) - Ψ(k, 0)` there for every `ω > 0`. (a) The charge `C_L` is at most (3.9) in the limit. (b) Every increasing sequence
+of even tori has a subsequence along which all coefficients of the moments `m_0, …, m_5` converge. (c) Along every increasing
+sequence for which they converge, the finite bound becomes a bound with the integral over the outer zone and with the limits of
+the coefficients (by coordinate-reflection symmetry of `m_0, m_2, m_4`, all sine terms average to zero and each cosine harmonic
+`ℓ` pairs with `μ_n(|ℓ_1|, |ℓ_2|)`). No error of the finite size remains. (d) The integrals over the outer zone in (c) converge. -/
 theorem theorem_1_2_continuum_limit (hg : 0 ≤ g) {b : ℝ} (hgb : g ≤ b) (hb : b < 1 / 2)
     {κ : Type} [Fintype κ] {r : ℕ} (D : OuterData κ r) {h : ℝ} (h0 : 0 < h) (h1 : h < 1)
     (hD : D.IsCertificate h) (hreg : D.PricesRegular h) {W V₂ V₄ T : ℝ} (hW : 0 ≤ W) (hV₂ : 0 ≤ V₂) (hV₄ : 0 ≤ V₄)
-    (hT : 0 ≤ T) (hU : ∀ k ∈ centralSquare h, D.Psi k 0 - trigPoly D.w k ≤ W ∧ -trigPoly D.b₂ k ≤ V₂ ∧
-      -trigPoly D.b₄ k ≤ V₄ ∧ ∀ ω : ℝ, 0 < ω → D.Psi k ω - D.Psi k 0 ≤ T * ω) :
+    (hT : 0 ≤ T) (hU : ∀ k ∈ centralSquare h, D.Psi k 0 - realTrigPoly D.w k ≤ W ∧ -realTrigPoly D.b₂ k ≤ V₂ ∧
+      -realTrigPoly D.b₄ k ≤ V₄ ∧ ∀ ω : ℝ, 0 < ω → D.Psi k ω - D.Psi k 0 ≤ T * ω) :
     (∀ ε : ℝ, 0 < ε → ∀ᶠ t in atTop, D.centralCharge (side t) g h ≤ chargeBound b h W V₂ V₄ T + ε) ∧
     (∀ φ : ℕ → ℕ, StrictMono φ → ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ ∃ μ : ℕ → ℕ × ℕ → ℝ, ∀ n ≤ 5, ∀ l,
       Tendsto (fun j => momentCoeff (side (φ (ψ j))) g n l) atTop (nhds (μ n l))) ∧
@@ -772,7 +781,9 @@ theorem theorem_1_2_continuum_limit (hg : 0 ≤ g) {b : ℝ} (hgb : g ≤ b) (hb
       ∀ ε : ℝ, 0 < ε → ∀ᶠ j in atTop, -(1 / (4 * Real.pi ^ 2)) * (∫ k in outerZone h, (D.price 0 k / (2 * dispersion g k) +
               (D.price 1 k * momentPoly 1 (μ 1) k + D.price 3 k * momentPoly 3 (μ 3) k +
                 D.price 5 k * momentPoly 5 (μ 5) k))) -
-            ((D.w.sum fun l a => a * μ 0 l) + (D.b₂.sum fun l a => a * μ 2 l) + (D.b₄.sum fun l a => a * μ 4 l)) -
+            ((D.w.sum fun l a => a.1 * μ 0 (l.1.natAbs, l.2.natAbs)) +
+              (D.b₂.sum fun l a => a.1 * μ 2 (l.1.natAbs, l.2.natAbs)) +
+              (D.b₄.sum fun l a => a.1 * μ 4 (l.1.natAbs, l.2.natAbs))) -
             chargeBound b h W V₂ V₄ T - ε ≤
           (D.s + D.α₀) * magnetizationSq (side (φ j)) g) ∧
     MeasureTheory.IntegrableOn (fun k => D.price 0 k / (2 * dispersion g k)) (outerZone h) ∧

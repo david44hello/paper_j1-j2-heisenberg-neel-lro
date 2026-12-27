@@ -1,4 +1,4 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
 public import J1J2NeelLRO.Main.T2Finite
@@ -643,17 +643,6 @@ private lemma abs_zoneMean_le {L : ℕ} [NeZero L] (S : Set (ℝ × ℝ)) {F : S
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard]
         field_simp
 
-private lemma zoneMean_univ_trigPoly_mul (L : ℕ) [NeZero L] (g : ℝ) (n : ℕ) (c : ℕ × ℕ →₀ ℝ) :
-    zoneMean (L := L) Set.univ (fun q => trigPoly c (angle q) * moment g n q) =
-      c.sum fun l a => a * momentCoeff L g n l := by
-  unfold momentCoeff trigPoly
-  unfold zoneMean Finsupp.sum
-  simp only [Set.mem_univ, ↓reduceIte, Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun l _ => ?_
-  refine Finset.sum_congr rfl fun q _ => ?_
-  ring
-
 /-! ### Part (a): Central square charge bound -/
 
 private lemma valMinAbs_mem_Icc_of_angle {L : ℕ} [NeZero L] {h : ℝ} (h0 : 0 < h)
@@ -848,9 +837,9 @@ private lemma spectralIntegral_id_eq_moment_one {L : ℕ} [NeZero L] (g : ℝ) (
 
 private lemma centralCharge_part1_le (t : ℕ) {g b : ℝ} (hg : 0 ≤ g) (hgb : g ≤ b) (hb : b < 1 / 2)
     {κ : Type} [Fintype κ] {r : ℕ} (D : OuterData κ r) {h : ℝ} (h0 : 0 < h) (h1 : h < 1)
-    {W : ℝ} (hW : 0 ≤ W) (hU1 : ∀ k ∈ centralSquare h, D.Psi k 0 - trigPoly D.w k ≤ W) :
+    {W : ℝ} (hW : 0 ≤ W) (hU1 : ∀ k ∈ centralSquare h, D.Psi k 0 - realTrigPoly D.w k ≤ W) :
     zoneMean (L := side t) (centralSquare h) (fun q =>
-        if q = 0 then 0 else max (D.Psi (angle q) 0 - trigPoly D.w (angle q)) 0 * moment g 0 q) ≤
+        if q = 0 then 0 else max (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) 0 * moment g 0 q) ≤
       (W / √(2 * (1 - 2 * b) * (1 - h ^ 2))) *
         (2 * h * Real.arsinh 1 / Real.pi + 12 / (Real.pi * √(side t : ℝ))) := by
   have hg' : g ≤ 1 / 2 := hgb.trans hb.le
@@ -862,7 +851,7 @@ private lemma centralCharge_part1_le (t : ℕ) {g b : ℝ} (hg : 0 ≤ g) (hgb :
     positivity
   have hpw :
       zoneMean (L := side t) (centralSquare h) (fun q =>
-          if q = 0 then 0 else max (D.Psi (angle q) 0 - trigPoly D.w (angle q)) 0 * moment g 0 q) ≤
+          if q = 0 then 0 else max (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) 0 * moment g 0 q) ≤
         zoneMean (L := side t) (centralSquare h) (fun q =>
           (W / √(2 * (1 - 2 * b) * (1 - h ^ 2))) *
             (if q = 0 then 0 else (√((angle q).1 ^ 2 + (angle q).2 ^ 2))⁻¹)) := by
@@ -893,9 +882,9 @@ private lemma centralCharge_part1_le (t : ℕ) {g b : ℝ} (hg : 0 ≤ g) (hgb :
           (√(2 * (1 - 2 * b) * (1 - h ^ 2)))⁻¹ * (√((angle q).1 ^ 2 + (angle q).2 ^ 2))⁻¹ := by
         rw [← mul_inv]
         exact inv_anti₀ (mul_pos (Real.sqrt_pos.mpr hc_pos) (Real.sqrt_pos.mpr hk2_pos)) hsqrt_le
-      have hmax_le : max (D.Psi (angle q) 0 - trigPoly D.w (angle q)) 0 ≤ W :=
+      have hmax_le : max (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) 0 ≤ W :=
         max_le (hU1 (angle q) hq) hW
-      calc max (D.Psi (angle q) 0 - trigPoly D.w (angle q)) 0 * moment g 0 q
+      calc max (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) 0 * moment g 0 q
           ≤ W * moment g 0 q := mul_le_mul_of_nonneg_right hmax_le (moment_nonneg g 0 q)
         _ ≤ W * (√(2 * dispersion g (angle q)))⁻¹ := mul_le_mul_of_nonneg_left hm0_le hW
         _ ≤ W * ((√(2 * (1 - 2 * b) * (1 - h ^ 2)))⁻¹ * (√((angle q).1 ^ 2 + (angle q).2 ^ 2))⁻¹) :=
@@ -908,11 +897,11 @@ private lemma centralCharge_part1_le (t : ℕ) {g b : ℝ} (hg : 0 ≤ g) (hgb :
 private lemma centralCharge_part2_le (t : ℕ) {g b : ℝ} (hg : 0 ≤ g) (hgb : g ≤ b) (hb : b < 1 / 2)
     {κ : Type} [Fintype κ] {r : ℕ} (D : OuterData κ r) {h : ℝ} (h0 : 0 < h)
     {V₂ V₄ T : ℝ} (hV₂ : 0 ≤ V₂) (hV₄ : 0 ≤ V₄) (hT : 0 ≤ T)
-    (hU2 : ∀ k ∈ centralSquare h, -trigPoly D.b₂ k ≤ V₂ ∧ -trigPoly D.b₄ k ≤ V₄ ∧
+    (hU2 : ∀ k ∈ centralSquare h, -realTrigPoly D.b₂ k ≤ V₂ ∧ -realTrigPoly D.b₄ k ≤ V₄ ∧
       ∀ ω : ℝ, 0 < ω → D.Psi k ω - D.Psi k 0 ≤ T * ω) :
     zoneMean (L := side t) (centralSquare h) (fun q =>
-        max (-trigPoly D.b₂ (angle q)) 0 * moment g 2 q +
-          max (-trigPoly D.b₄ (angle q)) 0 * moment g 4 q +
+        max (-realTrigPoly D.b₂ (angle q)) 0 * moment g 2 q +
+          max (-realTrigPoly D.b₄ (angle q)) 0 * moment g 4 q +
           spectralIntegral (hamiltonian (side t) g) (fourierMode q)
             (fun ω => D.Psi (angle q) ω - D.Psi (angle q) 0)) ≤
       (V₂ * √(momentBound b 3) + V₄ * √(momentBound b 3 * momentBound b 5) + T) *
@@ -929,17 +918,17 @@ private lemma centralCharge_part2_le (t : ℕ) {g b : ℝ} (hg : 0 ≤ g) (hgb :
     positivity
   have hpw :
       zoneMean (L := side t) (centralSquare h) (fun q =>
-          max (-trigPoly D.b₂ (angle q)) 0 * moment g 2 q +
-            max (-trigPoly D.b₄ (angle q)) 0 * moment g 4 q +
+          max (-realTrigPoly D.b₂ (angle q)) 0 * moment g 2 q +
+            max (-realTrigPoly D.b₄ (angle q)) 0 * moment g 4 q +
             spectralIntegral (hamiltonian (side t) g) (fourierMode q)
               (fun ω => D.Psi (angle q) ω - D.Psi (angle q) 0)) ≤
         zoneMean (L := side t) (centralSquare h) (fun _ => C * 1) := by
     apply zoneMean_mono
     intro q hq
-    have hb2 : max (-trigPoly D.b₂ (angle q)) 0 * moment g 2 q ≤ V₂ * √(momentBound b 3) :=
+    have hb2 : max (-realTrigPoly D.b₂ (angle q)) 0 * moment g 2 q ≤ V₂ * √(momentBound b 3) :=
       mul_le_mul (max_le (hU2 (angle q) hq).1 hV₂)
         (moment_two_le hL h4 hg hgb hb' q) (moment_nonneg g 2 q) hV₂
-    have hb4 : max (-trigPoly D.b₄ (angle q)) 0 * moment g 4 q ≤
+    have hb4 : max (-realTrigPoly D.b₄ (angle q)) 0 * moment g 4 q ≤
         V₄ * √(momentBound b 3 * momentBound b 5) :=
       mul_le_mul (max_le (hU2 (angle q) hq).2.1 hV₄)
         (moment_four_le hL h4 hg hgb hb' q) (moment_nonneg g 4 q) hV₄
@@ -963,8 +952,8 @@ private lemma centralCharge_part2_le (t : ℕ) {g b : ℝ} (hg : 0 ≤ g) (hgb :
 private lemma centralCharge_le_eventually {g b : ℝ} (hg : 0 ≤ g) (hgb : g ≤ b) (hb : b < 1 / 2)
     {κ : Type} [Fintype κ] {r : ℕ} (D : OuterData κ r) {h : ℝ} (h0 : 0 < h) (h1 : h < 1)
     {W V₂ V₄ T : ℝ} (hW : 0 ≤ W) (hV₂ : 0 ≤ V₂) (hV₄ : 0 ≤ V₄) (hT : 0 ≤ T)
-    (hU : ∀ k ∈ centralSquare h, D.Psi k 0 - trigPoly D.w k ≤ W ∧ -trigPoly D.b₂ k ≤ V₂ ∧
-      -trigPoly D.b₄ k ≤ V₄ ∧ ∀ ω : ℝ, 0 < ω → D.Psi k ω - D.Psi k 0 ≤ T * ω) :
+    (hU : ∀ k ∈ centralSquare h, D.Psi k 0 - realTrigPoly D.w k ≤ W ∧ -realTrigPoly D.b₂ k ≤ V₂ ∧
+      -realTrigPoly D.b₄ k ≤ V₄ ∧ ∀ ω : ℝ, 0 < ω → D.Psi k ω - D.Psi k 0 ≤ T * ω) :
     ∀ ε : ℝ, 0 < ε → ∀ᶠ t in atTop, D.centralCharge (side t) g h ≤ chargeBound b h W V₂ V₄ T + ε := by
   set C : ℝ := V₂ * √(momentBound b 3) + V₄ * √(momentBound b 3 * momentBound b 5) + T
   let U : ℕ → ℝ := fun t =>
@@ -1520,8 +1509,8 @@ private lemma tendsto_zoneMean_outerZone {h : ℝ} (h0 : 0 < h) (h1 : h < 1)
 theorem theorem_1_2_continuum_limit_proof (hg : 0 ≤ g) {b : ℝ} (hgb : g ≤ b) (hb : b < 1 / 2)
     {κ : Type} [Fintype κ] {r : ℕ} (D : OuterData κ r) {h : ℝ} (h0 : 0 < h) (h1 : h < 1)
     (hD : D.IsCertificate h) (hreg : D.PricesRegular h) {W V₂ V₄ T : ℝ} (hW : 0 ≤ W) (hV₂ : 0 ≤ V₂) (hV₄ : 0 ≤ V₄)
-    (hT : 0 ≤ T) (hU : ∀ k ∈ centralSquare h, D.Psi k 0 - trigPoly D.w k ≤ W ∧ -trigPoly D.b₂ k ≤ V₂ ∧
-      -trigPoly D.b₄ k ≤ V₄ ∧ ∀ ω : ℝ, 0 < ω → D.Psi k ω - D.Psi k 0 ≤ T * ω) :
+    (hT : 0 ≤ T) (hU : ∀ k ∈ centralSquare h, D.Psi k 0 - realTrigPoly D.w k ≤ W ∧ -realTrigPoly D.b₂ k ≤ V₂ ∧
+      -realTrigPoly D.b₄ k ≤ V₄ ∧ ∀ ω : ℝ, 0 < ω → D.Psi k ω - D.Psi k 0 ≤ T * ω) :
     (∀ ε : ℝ, 0 < ε → ∀ᶠ t in atTop, D.centralCharge (side t) g h ≤ chargeBound b h W V₂ V₄ T + ε) ∧
     (∀ φ : ℕ → ℕ, StrictMono φ → ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ ∃ μ : ℕ → ℕ × ℕ → ℝ, ∀ n ≤ 5, ∀ l,
       Tendsto (fun j => momentCoeff (side (φ (ψ j))) g n l) atTop (nhds (μ n l))) ∧
@@ -1531,7 +1520,9 @@ theorem theorem_1_2_continuum_limit_proof (hg : 0 ≤ g) {b : ℝ} (hgb : g ≤ 
         -(1 / (4 * Real.pi ^ 2)) * (∫ k in outerZone h, (D.price 0 k / (2 * dispersion g k) +
               (D.price 1 k * momentPoly 1 (μ 1) k + D.price 3 k * momentPoly 3 (μ 3) k +
                 D.price 5 k * momentPoly 5 (μ 5) k))) -
-            ((D.w.sum fun l a => a * μ 0 l) + (D.b₂.sum fun l a => a * μ 2 l) + (D.b₄.sum fun l a => a * μ 4 l)) -
+            ((D.w.sum fun l a => a.1 * μ 0 (l.1.natAbs, l.2.natAbs)) +
+              (D.b₂.sum fun l a => a.1 * μ 2 (l.1.natAbs, l.2.natAbs)) +
+              (D.b₄.sum fun l a => a.1 * μ 4 (l.1.natAbs, l.2.natAbs))) -
             chargeBound b h W V₂ V₄ T - ε ≤
           (D.s + D.α₀) * magnetizationSq (side (φ j)) g) ∧
     MeasureTheory.IntegrableOn (fun k => D.price 0 k / (2 * dispersion g k)) (outerZone h) ∧
@@ -1686,24 +1677,25 @@ theorem theorem_1_2_continuum_limit_proof (hg : 0 ≤ g) {b : ℝ} (hgb : g ≤ 
     dsimp [F]
     simp only [zoneMean_add]
     ring
-  have hB_lim_term : ∀ (c : ℕ × ℕ →₀ ℝ) (n : ℕ), n ≤ 5 →
-      Tendsto (fun j => zoneMean (L := side (φ j)) Set.univ (fun q => trigPoly c (angle q) * moment g n q))
-        atTop (nhds (c.sum fun l a => a * μ n l)) := by
+  have hB_lim_term : ∀ (c : ℤ × ℤ →₀ ℝ × ℝ) (n : ℕ), n ≤ 5 →
+      Tendsto (fun j => zoneMean (L := side (φ j)) Set.univ (fun q => realTrigPoly c (angle q) * moment g n q))
+        atTop (nhds (c.sum fun l a => a.1 * μ n (l.1.natAbs, l.2.natAbs))) := by
     intro c n hn
-    have heq : (fun j => zoneMean (L := side (φ j)) Set.univ (fun q => trigPoly c (angle q) * moment g n q)) =
-        fun j => c.sum fun l a => a * momentCoeff (side (φ j)) g n l := by
+    have heq : (fun j => zoneMean (L := side (φ j)) Set.univ (fun q => realTrigPoly c (angle q) * moment g n q)) =
+        fun j => c.sum fun l a => a.1 * momentCoeff (side (φ j)) g n (l.1.natAbs, l.2.natAbs) := by
       ext j
-      exact zoneMean_univ_trigPoly_mul (side (φ j)) g n c
+      exact Moments.zoneMean_univ_realTrigPoly_mul (side_even (φ j)) g n c
     rw [heq]
     unfold Finsupp.sum
-    exact tendsto_finset_sum _ fun l _ => (hμ n hn l).const_mul (c l)
+    exact tendsto_finset_sum _ fun l _ => (hμ n hn (l.1.natAbs, l.2.natAbs)).const_mul (c l).1
   have hB_lim : Tendsto (fun j =>
       zoneMean (L := side (φ j)) Set.univ (fun q =>
-        trigPoly D.w (angle q) * moment g 0 q +
-          trigPoly D.b₂ (angle q) * moment g 2 q +
-          trigPoly D.b₄ (angle q) * moment g 4 q))
-      atTop (nhds ((D.w.sum fun l a => a * μ 0 l) + (D.b₂.sum fun l a => a * μ 2 l) +
-        (D.b₄.sum fun l a => a * μ 4 l))) := by
+        realTrigPoly D.w (angle q) * moment g 0 q +
+          realTrigPoly D.b₂ (angle q) * moment g 2 q +
+          realTrigPoly D.b₄ (angle q) * moment g 4 q))
+      atTop (nhds ((D.w.sum fun l a => a.1 * μ 0 (l.1.natAbs, l.2.natAbs)) +
+        (D.b₂.sum fun l a => a.1 * μ 2 (l.1.natAbs, l.2.natAbs)) +
+        (D.b₄.sum fun l a => a.1 * μ 4 (l.1.natAbs, l.2.natAbs)))) := by
     have hsum := ((hB_lim_term D.w 0 (by omega)).add (hB_lim_term D.b₂ 2 (by omega))).add
       (hB_lim_term D.b₄ 4 (by omega))
     refine hsum.congr fun j => ?_
@@ -1712,8 +1704,12 @@ theorem theorem_1_2_continuum_limit_proof (hg : 0 ≤ g) {b : ℝ} (hgb : g ≤ 
     (1 / (4 * Real.pi ^ 2)) * (∫ k in outerZone h, F k) <
       (1 / (4 * Real.pi ^ 2)) * (∫ k in outerZone h, F k) + ε / 3))
   have hB_ev := hB_lim.eventually (gt_mem_nhds (by linarith :
-    (D.w.sum fun l a => a * μ 0 l) + (D.b₂.sum fun l a => a * μ 2 l) + (D.b₄.sum fun l a => a * μ 4 l) <
-      (D.w.sum fun l a => a * μ 0 l) + (D.b₂.sum fun l a => a * μ 2 l) + (D.b₄.sum fun l a => a * μ 4 l) + ε / 3))
+    (D.w.sum fun l a => a.1 * μ 0 (l.1.natAbs, l.2.natAbs)) +
+      (D.b₂.sum fun l a => a.1 * μ 2 (l.1.natAbs, l.2.natAbs)) +
+      (D.b₄.sum fun l a => a.1 * μ 4 (l.1.natAbs, l.2.natAbs)) <
+      (D.w.sum fun l a => a.1 * μ 0 (l.1.natAbs, l.2.natAbs)) +
+        (D.b₂.sum fun l a => a.1 * μ 2 (l.1.natAbs, l.2.natAbs)) +
+        (D.b₄.sum fun l a => a.1 * μ 4 (l.1.natAbs, l.2.natAbs)) + ε / 3))
   have hC_ev := hφ.tendsto_atTop.eventually (hpart_a (ε / 3) (by linarith))
   have hr_ev : ∀ᶠ j in atTop, 2 * r ≤ side (φ j) := by
     refine Filter.eventually_atTop.mpr ⟨r, fun j hj => ?_⟩

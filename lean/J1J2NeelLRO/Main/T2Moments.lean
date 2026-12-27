@@ -1,4 +1,4 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
 public import J1J2NeelLRO.Main.T1Infrared
@@ -1426,6 +1426,124 @@ theorem momentCoeff_eq_stagCorr (hL : Even L) (g : ℝ) (n : ℕ) (l : ℕ × �
     Finset.sum_add_distrib]
   rw [mul_left_comm]
   simp only [mul_add, mean_planeWave_mul, Prod.neg_mk, neg_neg, stagCorr_neg_fst hL, stagCorr_neg_snd hL]
+  ring
+
+theorem cos_add_eq_planeWave (q : Site L) (l : ℤ × ℤ) :
+    ((Real.cos (l.1 * (angle q).1 + l.2 * (angle q).2) : ℝ) : ℂ) =
+      (1 / 2) * (planeWave q ((l.1 : ZMod L), (l.2 : ZMod L)) +
+        planeWave q (-(l.1 : ZMod L), -(l.2 : ZMod L))) := by
+  have h1 := planeWave_intCast q (l.1, l.2)
+  have h2 := planeWave_intCast q (-l.1, -l.2)
+  simp only [Int.cast_neg] at h1 h2
+  rw [h1, h2]
+  have hc (x : ℂ) : Complex.cos x = (Complex.exp (x * I) + Complex.exp (-x * I)) / 2 := rfl
+  push_cast
+  rw [hc]
+  generalize (((angle q).1 : ℝ) : ℂ) = x
+  generalize (((angle q).2 : ℝ) : ℂ) = y
+  rw [show I * (x * (l.1 : ℂ) + y * (l.2 : ℂ)) = ((l.1 : ℂ) * x + (l.2 : ℂ) * y) * I by ring,
+    show I * (x * -(l.1 : ℂ) + y * -(l.2 : ℂ)) = -((l.1 : ℂ) * x + (l.2 : ℂ) * y) * I by ring]
+  ring
+
+theorem sin_add_eq_planeWave (q : Site L) (l : ℤ × ℤ) :
+    ((Real.sin (l.1 * (angle q).1 + l.2 * (angle q).2) : ℝ) : ℂ) =
+      (I / 2) * (planeWave q (-(l.1 : ZMod L), -(l.2 : ZMod L)) -
+        planeWave q ((l.1 : ZMod L), (l.2 : ZMod L))) := by
+  have h1 := planeWave_intCast q (l.1, l.2)
+  have h2 := planeWave_intCast q (-l.1, -l.2)
+  simp only [Int.cast_neg] at h1 h2
+  rw [h1, h2]
+  have hs (x : ℂ) : Complex.sin x = (Complex.exp (-x * I) - Complex.exp (x * I)) * I / 2 := rfl
+  push_cast
+  rw [hs]
+  generalize (((angle q).1 : ℝ) : ℂ) = x
+  generalize (((angle q).2 : ℝ) : ℂ) = y
+  rw [show I * (x * (l.1 : ℂ) + y * (l.2 : ℂ)) = ((l.1 : ℂ) * x + (l.2 : ℂ) * y) * I by ring,
+    show I * (x * -(l.1 : ℂ) + y * -(l.2 : ℂ)) = -((l.1 : ℂ) * x + (l.2 : ℂ) * y) * I by ring]
+  ring
+
+theorem stagCorr_intCast_eq_natAbs (hL : Even L) (g : ℝ) (n : ℕ) (l : ℤ × ℤ) :
+    stagCorr g n ((l.1 : ZMod L), (l.2 : ZMod L)) =
+      stagCorr g n ((l.1.natAbs : ZMod L), (l.2.natAbs : ZMod L)) := by
+  have h1 : ∀ (z : ℤ) (y : ZMod L),
+      stagCorr g n ((z : ZMod L), y) = stagCorr g n ((z.natAbs : ZMod L), y) := by
+    intro z y
+    rcases Int.natAbs_eq z with hz | hz
+    · conv_lhs => rw [hz]
+      simp
+    · conv_lhs => rw [hz]
+      simp [stagCorr_neg_fst hL]
+  have h2 : ∀ (x : ZMod L) (z : ℤ),
+      stagCorr g n (x, (z : ZMod L)) = stagCorr g n (x, (z.natAbs : ZMod L)) := by
+    intro x z
+    rcases Int.natAbs_eq z with hz | hz
+    · conv_lhs => rw [hz]
+      simp
+    · conv_lhs => rw [hz]
+      simp [stagCorr_neg_snd hL]
+  exact (h1 l.1 _).trans (h2 _ l.2)
+
+theorem zoneMean_univ_cos_add_mul (hL : Even L) (g : ℝ) (n : ℕ) (l : ℤ × ℤ) :
+    zoneMean (L := L) Set.univ
+        (fun q => Real.cos (l.1 * (angle q).1 + l.2 * (angle q).2) * moment g n q) =
+      momentCoeff L g n (l.1.natAbs, l.2.natAbs) := by
+  apply Complex.ofReal_injective
+  rw [momentCoeff_eq_stagCorr hL]
+  have h1 : ((zoneMean (L := L) Set.univ
+        (fun q => Real.cos (l.1 * (angle q).1 + l.2 * (angle q).2) * moment g n q) : ℝ) : ℂ) =
+      (1 / (L : ℂ) ^ 2) * ∑ q : Site L,
+        ((Real.cos (l.1 * (angle q).1 + l.2 * (angle q).2) : ℝ) : ℂ) * ((moment g n q : ℝ) : ℂ) := by
+    simp only [zoneMean, Set.mem_univ, ite_true]
+    push_cast
+    rfl
+  rw [h1]
+  simp only [cos_add_eq_planeWave, moment_eq_sum_stagCorr hL, mul_assoc, add_mul, ← Finset.mul_sum,
+    Finset.sum_add_distrib]
+  rw [mul_left_comm]
+  simp only [mul_add, mean_planeWave_mul, Prod.neg_mk, neg_neg, stagCorr_neg_fst hL, stagCorr_neg_snd hL]
+  rw [stagCorr_intCast_eq_natAbs hL]
+  ring
+
+theorem zoneMean_univ_sin_add_mul (hL : Even L) (g : ℝ) (n : ℕ) (l : ℤ × ℤ) :
+    zoneMean (L := L) Set.univ
+        (fun q => Real.sin (l.1 * (angle q).1 + l.2 * (angle q).2) * moment g n q) = 0 := by
+  apply Complex.ofReal_injective
+  have h1 : ((zoneMean (L := L) Set.univ
+        (fun q => Real.sin (l.1 * (angle q).1 + l.2 * (angle q).2) * moment g n q) : ℝ) : ℂ) =
+      (1 / (L : ℂ) ^ 2) * ∑ q : Site L,
+        ((Real.sin (l.1 * (angle q).1 + l.2 * (angle q).2) : ℝ) : ℂ) * ((moment g n q : ℝ) : ℂ) := by
+    simp only [zoneMean, Set.mem_univ, ite_true]
+    push_cast
+    rfl
+  rw [h1, Complex.ofReal_zero]
+  simp only [sin_add_eq_planeWave, moment_eq_sum_stagCorr hL, mul_assoc, sub_mul, ← Finset.mul_sum,
+    Finset.sum_sub_distrib]
+  rw [mul_left_comm]
+  simp only [mul_sub, mean_planeWave_mul, Prod.neg_mk, neg_neg, stagCorr_neg_fst hL, stagCorr_neg_snd hL]
+  ring
+
+theorem zoneMean_univ_realTrigPoly_mul (hL : Even L) (g : ℝ) (n : ℕ) (c : ℤ × ℤ →₀ ℝ × ℝ) :
+    zoneMean (L := L) Set.univ (fun q => realTrigPoly c (angle q) * moment g n q) =
+      c.sum fun l a => a.1 * momentCoeff L g n (l.1.natAbs, l.2.natAbs) := by
+  unfold realTrigPoly Finsupp.sum
+  have hsplit : zoneMean (L := L) Set.univ (fun q =>
+      (∑ l ∈ c.support, ((c l).1 * Real.cos (l.1 * (angle q).1 + l.2 * (angle q).2) +
+        (c l).2 * Real.sin (l.1 * (angle q).1 + l.2 * (angle q).2))) * moment g n q) =
+      ∑ l ∈ c.support,
+        ((c l).1 * zoneMean (L := L) Set.univ
+            (fun q => Real.cos (l.1 * (angle q).1 + l.2 * (angle q).2) * moment g n q) +
+         (c l).2 * zoneMean (L := L) Set.univ
+            (fun q => Real.sin (l.1 * (angle q).1 + l.2 * (angle q).2) * moment g n q)) := by
+    unfold zoneMean
+    simp only [Set.mem_univ, ↓reduceIte, Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun q _ => ?_
+    ring
+  rw [hsplit]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [zoneMean_univ_cos_add_mul hL, zoneMean_univ_sin_add_mul hL]
   ring
 
 /-! ### The odd moments are trigonometric polynomials -/

@@ -1,4 +1,4 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
 public import J1J2NeelLRO.Main.T2Laplace
@@ -174,9 +174,9 @@ theorem OuterData.integrated_outer_certificate_bound
         (D.price 1 (angle q) * moment g 1 q +
           D.price 3 (angle q) * moment g 3 q +
           D.price 5 (angle q) * moment g 5 q) +
-        (trigPoly D.w (angle q) * moment g 0 q +
-          trigPoly D.b₂ (angle q) * moment g 2 q +
-          trigPoly D.b₄ (angle q) * moment g 4 q) := by
+        (realTrigPoly D.w (angle q) * moment g 0 q +
+          realTrigPoly D.b₂ (angle q) * moment g 2 q +
+          realTrigPoly D.b₄ (angle q) * moment g 4 q) := by
   have hH := hamiltonian_isHermitian (L := L) g
   have hmono :=
     spectralIntegral_mono hH (fourierMode q)
@@ -186,9 +186,9 @@ theorem OuterData.integrated_outer_certificate_bound
           D.price 1 (angle q) * ω ^ 1 +
           D.price 3 (angle q) * ω ^ 3 +
           D.price 5 (angle q) * ω ^ 5 +
-          trigPoly D.w (angle q) * ω ^ 0 +
-          trigPoly D.b₂ (angle q) * ω ^ 2 +
-          trigPoly D.b₄ (angle q) * ω ^ 4)
+          realTrigPoly D.w (angle q) * ω ^ 0 +
+          realTrigPoly D.b₂ (angle q) * ω ^ 2 +
+          realTrigPoly D.b₄ (angle q) * ω ^ 4)
       (by
         intro ω hω
         have hcert := hD.2.2.2.2 (angle q) hk ω hω
@@ -230,18 +230,18 @@ theorem OuterData.integrated_outer_certificate_zone_bound
             D.price 3 (angle q) * moment g 3 q +
             D.price 5 (angle q) * moment g 5 q)) +
       zoneMean (L := L) (outerZone h) (fun q =>
-        trigPoly D.w (angle q) * moment g 0 q +
-          trigPoly D.b₂ (angle q) * moment g 2 q +
-          trigPoly D.b₄ (angle q) * moment g 4 q) := by
+        realTrigPoly D.w (angle q) * moment g 0 q +
+          realTrigPoly D.b₂ (angle q) * moment g 2 q +
+          realTrigPoly D.b₄ (angle q) * moment g 4 q) := by
   calc
     _ ≤ zoneMean (L := L) (outerZone h) (fun q =>
         (D.price 0 (angle q) / (2 * dispersion g (angle q)) +
           (D.price 1 (angle q) * moment g 1 q +
             D.price 3 (angle q) * moment g 3 q +
             D.price 5 (angle q) * moment g 5 q)) +
-        (trigPoly D.w (angle q) * moment g 0 q +
-          trigPoly D.b₂ (angle q) * moment g 2 q +
-          trigPoly D.b₄ (angle q) * moment g 4 q)) := by
+        (realTrigPoly D.w (angle q) * moment g 0 q +
+          realTrigPoly D.b₂ (angle q) * moment g 2 q +
+          realTrigPoly D.b₄ (angle q) * moment g 4 q)) := by
       apply finite_zoneMean_mono
       intro q hk
       have hq := finite_outer_momentum_ne_zero h0 q hk
@@ -278,28 +278,28 @@ theorem OuterData.central_certificate_zone_bound
     zoneMean (L := L) (centralSquare h) (fun q =>
         spectralIntegral (hamiltonian L g) (fourierMode q) (D.Psi (angle q))) ≤
       zoneMean (L := L) (centralSquare h) (fun q =>
-        trigPoly D.w (angle q) * moment g 0 q +
-          trigPoly D.b₂ (angle q) * moment g 2 q +
-          trigPoly D.b₄ (angle q) * moment g 4 q) +
+        realTrigPoly D.w (angle q) * moment g 0 q +
+          realTrigPoly D.b₂ (angle q) * moment g 2 q +
+          realTrigPoly D.b₄ (angle q) * moment g 4 q) +
         D.centralCharge L g h +
         zoneMean (L := L) (centralSquare h) (fun q =>
           if q = 0 then
-            (D.Psi (angle q) 0 - trigPoly D.w (angle q)) * moment g 0 q
+            (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) * moment g 0 q
           else 0) := by
   classical
   calc
     _ ≤ zoneMean (L := L) (centralSquare h) (fun q =>
-        (trigPoly D.w (angle q) * moment g 0 q +
-          trigPoly D.b₂ (angle q) * moment g 2 q +
-          trigPoly D.b₄ (angle q) * moment g 4 q) +
+        (realTrigPoly D.w (angle q) * moment g 0 q +
+          realTrigPoly D.b₂ (angle q) * moment g 2 q +
+          realTrigPoly D.b₄ (angle q) * moment g 4 q) +
         ((if q = 0 then 0 else
-            max (D.Psi (angle q) 0 - trigPoly D.w (angle q)) 0 * moment g 0 q) +
-          (max (-trigPoly D.b₂ (angle q)) 0 * moment g 2 q +
-            max (-trigPoly D.b₄ (angle q)) 0 * moment g 4 q +
+            max (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) 0 * moment g 0 q) +
+          (max (-realTrigPoly D.b₂ (angle q)) 0 * moment g 2 q +
+            max (-realTrigPoly D.b₄ (angle q)) 0 * moment g 4 q +
             spectralIntegral (hamiltonian L g) (fourierMode q)
               (fun ω => D.Psi (angle q) ω - D.Psi (angle q) 0))) +
         (if q = 0 then
-          (D.Psi (angle q) 0 - trigPoly D.w (angle q)) * moment g 0 q
+          (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) * moment g 0 q
         else 0)) := by
       apply finite_zoneMean_mono
       intro q _
@@ -307,25 +307,25 @@ theorem OuterData.central_certificate_zone_bound
       have hm2 := finite_moment_nonneg (g := g) 2 q
       have hm4 := finite_moment_nonneg (g := g) 4 q
       have hb2 :
-          (-trigPoly D.b₂ (angle q)) * moment g 2 q ≤
-            max (-trigPoly D.b₂ (angle q)) 0 * moment g 2 q :=
+          (-realTrigPoly D.b₂ (angle q)) * moment g 2 q ≤
+            max (-realTrigPoly D.b₂ (angle q)) 0 * moment g 2 q :=
         mul_le_mul_of_nonneg_right
-          (le_max_left (-trigPoly D.b₂ (angle q)) 0) hm2
+          (le_max_left (-realTrigPoly D.b₂ (angle q)) 0) hm2
       have hb4 :
-          (-trigPoly D.b₄ (angle q)) * moment g 4 q ≤
-            max (-trigPoly D.b₄ (angle q)) 0 * moment g 4 q :=
+          (-realTrigPoly D.b₄ (angle q)) * moment g 4 q ≤
+            max (-realTrigPoly D.b₄ (angle q)) 0 * moment g 4 q :=
         mul_le_mul_of_nonneg_right
-          (le_max_left (-trigPoly D.b₄ (angle q)) 0) hm4
+          (le_max_left (-realTrigPoly D.b₄ (angle q)) 0) hm4
       have hsplit := D.spectralIntegral_Psi_split (g := g) q
       by_cases hz : q = 0
       · simp only [if_pos hz]
         nlinarith only [hsplit, hb2, hb4]
       · have hb0 :
-            (D.Psi (angle q) 0 - trigPoly D.w (angle q)) * moment g 0 q ≤
-              max (D.Psi (angle q) 0 - trigPoly D.w (angle q)) 0 *
+            (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) * moment g 0 q ≤
+              max (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) 0 *
                 moment g 0 q :=
           mul_le_mul_of_nonneg_right
-            (le_max_left (D.Psi (angle q) 0 - trigPoly D.w (angle q)) 0) hm0
+            (le_max_left (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) 0) hm0
         simp only [if_neg hz]
         nlinarith only [hsplit, hb2, hb4, hb0]
     _ = _ := by
@@ -337,7 +337,7 @@ theorem OuterData.central_certificate_zero_mode
     (h0 : 0 < h) :
     zoneMean (L := L) (centralSquare h) (fun q =>
       if q = 0 then
-        (D.Psi (angle q) 0 - trigPoly D.w (angle q)) * moment g 0 q
+        (D.Psi (angle q) 0 - realTrigPoly D.w (angle q)) * moment g 0 q
       else 0) =
       (D.s + D.α₀) * (moment g 0 (0 : Site L) / (L : ℝ) ^ 2) := by
   rw [finite_zero_mode_zoneMean h0]
@@ -706,8 +706,8 @@ theorem theorem_1_2_finite_torus_bound_proof (hL : Even L) (h4 : 4 ≤ L) (hg : 
     -zoneMean (L := L) (outerZone h) (fun q => D.price 0 (angle q) / (2 * dispersion g (angle q)) +
           (D.price 1 (angle q) * moment g 1 q + D.price 3 (angle q) * moment g 3 q +
             D.price 5 (angle q) * moment g 5 q)) -
-        zoneMean (L := L) Set.univ (fun q => trigPoly D.w (angle q) * moment g 0 q +
-          trigPoly D.b₂ (angle q) * moment g 2 q + trigPoly D.b₄ (angle q) * moment g 4 q) -
+        zoneMean (L := L) Set.univ (fun q => realTrigPoly D.w (angle q) * moment g 0 q +
+          realTrigPoly D.b₂ (angle q) * moment g 2 q + realTrigPoly D.b₄ (angle q) * moment g 4 q) -
         D.centralCharge L g h ≤
       (D.s + D.α₀) * magnetizationSq L g := by
   have houter :=
@@ -737,9 +737,9 @@ theorem theorem_1_2_finite_torus_bound_proof (hL : Even L) (h4 : 4 ≤ L) (hg : 
       spectralIntegral (hamiltonian L g) (fourierMode q) (D.Psi (angle q)))
   have hpartitionPoly :=
     finite_zoneMean_partition (L := L) h (fun q =>
-      trigPoly D.w (angle q) * moment g 0 q +
-        trigPoly D.b₂ (angle q) * moment g 2 q +
-        trigPoly D.b₄ (angle q) * moment g 4 q)
+      realTrigPoly D.w (angle q) * moment g 0 q +
+        realTrigPoly D.b₂ (angle q) * moment g 2 q +
+        realTrigPoly D.b₄ (angle q) * moment g 4 q)
   linarith only [houter, hcentral, hpsi, hpartitionPsi, hpartitionPoly]
 
 end J1J2NeelLRO

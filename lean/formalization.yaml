@@ -13,8 +13,8 @@ project:
     the momenta with E_g(k) > 0, and a unique ground state, a spin singlet, with strict reflection
     positivity; also the properties of the reflection. (Theorem 1.2) Reflection positivity in
     imaginary time for 0 <= g <= 1/2; for 0 <= g < 1/2 a lower bound of (s + alpha_0) m_x^2(g; L)
-    from every outer certificate (with trigonometric polynomials w, b_2, b_4 that are sums of
-    products cos(l_1 k_1) cos(l_2 k_2)), for L >= 2r, where m_x^2 is the staggered magnetization
+    from every outer certificate (with general real trigonometric polynomials w, b_2, b_4), for
+    L >= 2r, where m_x^2 is the staggered magnetization
     squared and s, alpha_0, r are numbers of the certificate; its limit for large even tori, for
     prices that are bounded, and continuous outside a closed set of area zero; hat averages, the
     constants 1/1536 and 5/3 of cubic interpolation, the Bernstein enclosure on a box, and the
@@ -133,7 +133,7 @@ summary:
     0 <= g <= 1/2, bond reflection positivity, the infrared bound for the momenta with E_g(k) > 0
     and a unique singlet ground state; for 0 <= g < 1/2 and L >= 2r a lower bound of (s + alpha_0)
     times the staggered magnetization squared from every outer certificate with finitely many rates,
-    r distances, and cosine-product trigonometric polynomials; and bounds that keep the local signs
+    r distances, and general real trigonometric polynomials; and bounds that keep the local signs
     of Marshall, averaged over the translates, in every state of low energy at g = 0. Given external
     computer checks, stated as explicit theorem-parameter hypotheses (RoundedNarrowStrip,
     RoundedRotatedStrip, NormalFormCoupledWitness, including analytic and central-sector operator
@@ -165,7 +165,7 @@ status:
     those stated hypotheses to the compared conclusions. checks/COMPUTER_CHECKS.md documents the
     external programs, archived logs, and exact raw q0-corner terms. RegistryChallenge.lean has
     twenty open proofs, one for each compared theorem. No other file has open proofs. In Theorem 1.2
-    (2), the trigonometric polynomials w, b_2, b_4 are sums of products cos(l_1 k_1) cos(l_2 k_2).
+    (2), the whole-zone polynomials w, b_2, b_4 are general real trigonometric polynomials.
     Not formalized: Theorem 4.1 (the power law, and for d = 1 the linear bound without logarithm);
     Lemma 4.3 as printed; explicit values of the constants and interval in Theorem 1.3 (2) for
     general sets; independent certification from a separate averaged-ceiling strip check; the seven
@@ -186,9 +186,9 @@ fidelity:
     with margins that do not depend on L (in Theorem 1.4 the margin may depend on g); the limit in
     Theorem 1.2 (2) is stated along convergent sequences of even tori up to every epsilon > 0, and
     the energy ceilings hold on all large tori (not only even ones) with an error epsilon (1 + g).
-    The finite bound of Theorem 1.2 (2) needs neither rational rates nor a piecewise linear profile
-    nor s > 0; the condition L >= 2r matches the paper, while the trigonometric polynomials w, b_2,
-    b_4 are restricted to sums of products cos(l_1 k_1) cos(l_2 k_2). In its limit the prices are
+    The finite bound of Theorem 1.2 (2) accepts general real trigonometric polynomials w, b_2, b_4
+    and needs neither rational rates nor a piecewise linear profile nor s > 0; the condition
+    L >= 2r matches the paper. In its limit the prices are
     bounded, and continuous outside a closed set of area zero, where the paper says piecewise
     continuous. Theorem 1.2 (3) is stated in five theorems about general functions. Theorem 1.3 (1)
     also holds for the average over all translates. In Theorem 1.3 (2) the constants delta_0, h,
@@ -255,19 +255,18 @@ alignment:
     module: RegistryChallenge
     status: proved
     note: >-
-      For even L >= 4 with L >= 2r, 0 <= g < 1/2 and 0 < h < 1. Rational rates, a piecewise linear
-      profile and s > 0 are not needed. The trigonometric polynomials w, b_2, b_4 are sums of
-      products cos(l_1 k_1) cos(l_2 k_2).
+      For even L >= 4 with L >= 2r, 0 <= g < 1/2, 0 < h < 1, and general real trigonometric
+      polynomials w, b_2, b_4. Rational rates, a piecewise linear profile and s > 0 are not needed.
   - source: "Theorem 1.2 (2), the limit L to infinity"
     lean: J1J2NeelLRO.theorem_1_2_continuum_limit
     module: RegistryChallenge
     status: proved
     note: >-
-      For 0 <= g <= b < 1/2, 0 < h < 1, trigonometric polynomials w, b_2, b_4 that are sums of
-      products cos(l_1 k_1) cos(l_2 k_2), and prices that are bounded and continuous outside a
-      closed set of area zero: the bound (3.9) of the central charge, the convergent subsequences,
-      and the bound with integrals over the outer zone along every convergent sequence of even tori.
-      The integrals converge.
+      For 0 <= g <= b < 1/2, 0 < h < 1, general real trigonometric polynomials w, b_2, b_4, and
+      prices that are bounded and continuous outside a closed set of area zero: the bound (3.9) of
+      the central charge, the convergent subsequences, and the bound with integrals over the outer
+      zone along every convergent sequence of even tori (sine terms average to zero and each cosine
+      harmonic l pairs with mu_n(|l_1|, |l_2|)). The integrals converge.
   - source: "Theorem 1.2 (3), hat averages (3.10)"
     lean: J1J2NeelLRO.theorem_1_2_hat_profile
     module: RegistryChallenge
@@ -387,6 +386,10 @@ alignment:
       arbitrary support size), and that the lower limit of m_x^2 over the even tori is above all
       four rotated and three averaged bounds of Table 3, and the one of the full order parameter
       above three times each bound.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
 acknowledgements: >-
   Uses Mathlib v4.35.0, in particular the continuous functional calculus, matrix exponentials, positive semidefinite
   matrices, integration and Fourier sums on finite groups.

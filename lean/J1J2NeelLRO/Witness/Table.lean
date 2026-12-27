@@ -1,7 +1,8 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
 public import J1J2NeelLRO.Witness.Slope
+public import J1J2NeelLRO.Witness.Square
 public import J1J2NeelLRO.Main.T2Bernstein
 
 /-!
@@ -232,7 +233,7 @@ theorem IsValid.isCertificate (hT : T.IsValid h B j₀) (hh : 0 ≤ h) : T.toDat
       rw [hpx, hpy, trigPoly_abs T.w k, trigPoly_abs T.b₂ k, trigPoly_abs T.b₄ k, psi_abs T.toData k ω] at hineq
       have hprice : ∀ n, T.toData.price n k = T.tile n (T.cell x) (T.cell y) x y := fun n => if_pos hcell
       rw [hprice 0, hprice 1, hprice 3, hprice 5]
-      exact hineq
+      simpa only [toData, realTrigPoly_cosPolyToReal] using hineq
     · have hcell' : T.cell y ≤ T.cell x := le_of_not_ge hcell
       have hineq := hT.ordered_ineq hy hx hxy.symm hcell' hω
       rw [hpx, hpy,
@@ -242,7 +243,7 @@ theorem IsValid.isCertificate (hT : T.IsValid h B j₀) (hh : 0 ≤ h) : T.toDat
         psi_swap T.toData |k.1| |k.2| ω, psi_abs T.toData k ω] at hineq
       have hprice : ∀ n, T.toData.price n k = T.tile n (T.cell y) (T.cell x) y x := fun n => if_neg hcell
       rw [hprice 0, hprice 1, hprice 3, hprice 5]
-      exact hineq
+      simpa only [toData, realTrigPoly_cosPolyToReal] using hineq
 
 end OuterTable
 
