@@ -1018,7 +1018,7 @@ def siteEnergy (g : ℝ) : Op Box :=
 /-- The commutator `[H, B]` with the Hamiltonian of the box. -/
 def boxAd (g : ℝ) (B : Op Box) : Op Box := boxHamiltonian g * B - B * boxHamiltonian g
 
-/-- Local operator whose ground state expectation is `momentCoeff` of `m_n` at harmonic `ℓ`. -/
+/-- For even `L ≥ 42`, `0 ≤ g ≤ 1/2`, `n ≤ 5` and each harmonic coordinate plus `⌊n/2⌋` at most `20`, the real part of the box expectation equals `momentCoeff` at this harmonic. -/
 def momentOp (g : ℝ) (n : ℕ) (l : ℕ × ℕ) : Op Box :=
   ((-1) ^ (l.1 + l.2) : ℂ) • (((boxAd g)^[n / 2] (boxSpin l))ᴴ * (boxAd g)^[(n + 1) / 2] (boxSpin (0, 0)))
 
@@ -1035,7 +1035,7 @@ def DualWitness.dual {m : ℕ} (W : DualWitness m) (g : ℝ) : Op Box :=
       boxAd g (W.S s) + (W.μ s : ℂ) • ((-0.6679209412 + 0.4061558609 * g : ℂ) • 1 - siteEnergy g)) +
     ∑ j, patchOp j (W.A j)
 
-/-- The local operator whose expectation is the part of the limit of (3.7) for `L → ∞` that is linear in the moments. -/
+/-- For a valid table with its harmonic support bounds, even `L ≥ 42` and `0 ≤ g ≤ 1/2`, the real part of the box expectation gives the linear combination in `boxMean_target`. Along a subsequence on which the moment coefficients converge, its limit is the corresponding linear expression in the limiting coefficients. -/
 def OuterTable.target {K r M : ℕ} (T : OuterTable K r M) (h g : ℝ) : Op Box :=
   -(T.w.sum (fun l a => (a : ℂ) • momentOp g 0 l) + T.b₂.sum (fun l a => (a : ℂ) • momentOp g 2 l) +
       T.b₄.sum (fun l a => (a : ℂ) • momentOp g 4 l)) -

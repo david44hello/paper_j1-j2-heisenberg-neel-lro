@@ -23,7 +23,8 @@ Mixed-Scope Repository License
    `lean/PrintAxiomsReturn.lean`, modified portions of `lean/J1J2NeelLRO.lean`,
    `lean/J1J2NeelLRO/Defs.lean`, `lean/J1J2NeelLRO/MainTheorems.lean`,
    `lean/J1J2NeelLRO/Main/{T2Finite,T2Limit,T2Moments}.lean`,
-   `lean/J1J2NeelLRO/Witness/{Limit,Square,Table}.lean`,
+   `lean/J1J2NeelLRO/Strip/Blocks.lean`,
+   `lean/J1J2NeelLRO/Witness/{Limit,Singlet,Square,Table}.lean`,
    `lean/RegistryChallenge.lean`, and updated repository documentation; see
    `NOTICE` for exact per-file provenance):
    Copyright (C) Dave Goel 2026–now. All rights reserved.
